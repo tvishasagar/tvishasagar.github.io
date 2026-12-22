@@ -7,7 +7,10 @@
 
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const setMotion = () => root.classList.toggle("has-motion", !calm.matches);
+  // Case studies (pages with .site-nav) have no animations: reading comes first.
+  const still = !!document.querySelector(".site-nav");
+  root.classList.toggle("is-still", still);
+  const setMotion = () => root.classList.toggle("has-motion", !still && !calm.matches);
   setMotion();
   calm.addEventListener("change", setMotion);
 
@@ -63,10 +66,10 @@
      SMOOTH SCROLLING (Lenis)
      Smooths the mouse wheel and trackpad. Touch keeps the phone's own
      scrolling, and Lenis turns itself off for reduced motion.
-     Case studies (pages with .site-nav) scroll natively: reading comes first.
+     Case studies scroll natively.
      ====================================================================== */
 
-  if (!document.querySelector(".site-nav")) {
+  if (!still) {
     const script = document.createElement("script");
     script.src = new URL("vendor/lenis/lenis.min.js", document.currentScript.src).href;
     script.onload = () => { window.lenis = new Lenis({ autoRaf: true, lerp: .12, stopInertiaOnNavigate: true }); };
@@ -82,6 +85,11 @@
   function footer(foot) {
     const inner = foot.querySelector(".foot-inner");
     if (!inner) return;
+    if (still) {                      // the look and the email button, no motion
+      foot.querySelectorAll(".foot-chai").forEach((el) => chai(el, foot));
+      foot.querySelectorAll(".foot-links").forEach(links);
+      return;
+    }
     new IntersectionObserver(([e]) => foot.classList.toggle("is-near", e.isIntersecting)).observe(foot);
     risingPanel(foot, inner);
     foot.querySelectorAll(".foot-chai").forEach((el) => chai(el, foot));
@@ -329,7 +337,7 @@
   /* ----- Let's grab chai ----- */
   let cups = 0;
   function chai(el, foot) {
-    const copies = [...el.querySelectorAll("p")];
+    const copies = still ? [] : [...el.querySelectorAll("p")];
     for (const p of copies) {
       const spot = wrapMatch(p, /\u2615\uFE0F?/, "chai-spot");
       if (!spot) continue;
@@ -353,7 +361,7 @@
     }
 
     let timer = 0;
-    const pour = (on) => el.classList.toggle("is-pouring", on);
+    const pour = (on) => el.classList.toggle("is-pouring", on && !still);
     el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pour(true); });
     el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !timer) pour(false); });
     el.addEventListener("focus", () => { if (el.matches(":focus-visible")) pour(true); });
@@ -626,12 +634,6 @@
     const frame = page.querySelector(".a-portrait > div");
     const img = frame?.querySelector("img");
     if (!img) return;
-    frame.insertAdjacentHTML("beforeend", `<svg class="photo-pin" viewBox="0 0 26 30" aria-hidden="true">
-      <path d="M14.5 17 L18.5 29" stroke="#595959" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="14" cy="13.5" rx="9" ry="6.5" fill="#d9ab4a"/>
-      <path d="M8.2 6 C8.6 9 8.2 10.4 6.6 12.4 C9 16 18 16.4 21 12.8 C19 10.6 18.4 9 18.6 6 Z" fill="#f0c25c"/>
-      <ellipse cx="13.4" cy="5.6" rx="6" ry="4" fill="#ffd982"/>
-    </svg>`);
     const go = () => page.classList.add("about-go");
     if (performance.now() > 2300) go();
     else Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]).then(go);
