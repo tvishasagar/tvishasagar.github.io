@@ -10,6 +10,10 @@ Preview: `npx serve site`, or open `site/index.html` directly.
 
 **Never run `export.mjs --force` without asking.** It replaces the pages and `styles/`, including any edits. `custom.css` and `custom.js` are always kept.
 
+## Publishing
+
+GitHub Pages. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes only `site/`. The repository is public, so everything committed here can be read by anyone, including this file and the history. Ask before pushing.
+
 ## Layout
 
 | Path | What it is |
@@ -81,6 +85,4 @@ Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without
 
 ## Known issues in the original
 
-- Every page title is "My Framer Site".
-- Typo on About: "burried" should be "buried".
 - The Instagram link points to `/stories/daysofdrama/`, not the profile.
