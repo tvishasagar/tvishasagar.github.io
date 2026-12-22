@@ -860,3 +860,122 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   transition: opacity .15s, scale .3s cubic-bezier(.3, 1.4, .5, 1);
 }
 .view-label.is-on { opacity: 1; scale: 1; }
+
+/* ==========================================================================
+   ANIMATION: ABOUT
+   ========================================================================== */
+
+/* ----- Portrait: drops in, swings from its pin, tilts with the cursor ----- */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .page-about:not(.about-go) .a-portrait > div { animation: hero-hold 2.5s; }
+}
+.a-portrait > div { transform-origin: 50% 1.5%; }
+.has-motion .about-go .a-portrait > div { animation: photo-drop 1.7s both; }
+@keyframes photo-drop {
+  0%   { opacity: 0; translate: 0 -150px; rotate: 7deg; scale: 1.07; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  12%  { opacity: 1; }
+  30%  { translate: 0 0; rotate: 4.5deg; scale: 1; animation-timing-function: ease-in-out; }
+  50%  { rotate: -2.6deg; animation-timing-function: ease-in-out; }
+  68%  { rotate: 1.4deg; animation-timing-function: ease-in-out; }
+  84%  { rotate: -.6deg; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* Own layer plus a clear outline keeps the edges smooth while it tilts. */
+.has-motion .a-portrait img { will-change: transform; outline: 1px solid transparent; backface-visibility: hidden; }
+.photo-pin {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 6px;
+  width: 26px;
+  height: 30px;
+  margin-left: -13px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ----- Sparkles ----- */
+.a-sky { position: absolute; inset: -20px; pointer-events: none; }
+.page-about .a-main.has-sky::before { display: none; }
+.a-sky-tile { position: absolute; left: calc(50% - 650px); width: 1300px; height: 866.7px; }
+.a-sky-picture { position: absolute; inset: 0; background: url("assets/images/J3PnS5rmP4zmrhCqgv9Nar5n38M.jpg") 0 0 / 100% 100%; opacity: .4; }
+.a-stars { position: absolute; inset: 0; pointer-events: none; }
+.a-star { position: absolute; translate: -50% -50%; overflow: visible; fill: #d9ab4a; opacity: 0; }
+.a-sky .a-star { fill: #e6c98c; }
+.has-motion .a-star { animation: star-twinkle var(--t) var(--d) ease-in-out infinite; }
+.a-stars.is-away .a-star { animation-play-state: paused; }
+@keyframes star-twinkle {
+  0%, 55%, 100% { opacity: 0; scale: .7; rotate: 0deg; }
+  72% { opacity: 1; scale: 1.45; rotate: 8deg; }
+  84% { opacity: .5; scale: 1.05; }
+}
+.has-motion .a-sparkle, .has-motion .a-sky { animation: sky-drift 46s ease-in-out infinite alternate; }
+@keyframes sky-drift {
+  0%   { translate: -14px -8px; }
+  35%  { translate: 6px 9px; }
+  70%  { translate: 14px -4px; }
+  100% { translate: -4px 8px; }
+}
+@media (min-width: 1200px) {
+  .a-sky { display: none; }
+  /* The picture reaches only 10px past the top of the page here. */
+  .has-motion .a-sparkle { animation-name: sky-drift-wide; }
+}
+@keyframes sky-drift-wide {
+  0%   { translate: -26px -9px; }
+  35%  { translate: 10px 9px; }
+  70%  { translate: 26px -5px; }
+  100% { translate: -8px 8px; }
+}
+
+/* ----- Life photos: scattered polaroids that settle into the row ----- */
+.page-about .a-photo { --x: 0px; --y: 0px; --r: 0deg; }
+.a-photo-concert { --x: 230px !important; --y: 46px !important; --r: -15deg !important; --i: 0; }
+.a-photo-trek { --x: 70px !important; --y: -44px !important; --r: 8deg !important; --i: 1; }
+.a-photo-life { --x: -130px !important; --y: 52px !important; --r: -8deg !important; --i: 2; }
+.a-photo-chai { --x: -270px !important; --y: -26px !important; --r: 14deg !important; --i: 3; }
+@media (max-width: 809px) {
+  .a-photo-concert { --x: 34px !important; --y: 30px !important; }
+  .a-photo-trek { --x: -46px !important; --y: -16px !important; }
+  .a-photo-life { --x: 52px !important; --y: 14px !important; }
+  .a-photo-chai { --x: -40px !important; --y: -34px !important; }
+}
+.has-motion .a-strip { overflow: visible; }
+.a-photo::before {
+  content: "";
+  position: absolute;
+  inset: -12px -12px -44px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 6px 18px #0000002e;
+  opacity: 0;
+}
+.has-motion .a-strip:not(.is-in) .a-photo { opacity: 0; }
+.has-motion .a-strip.is-in .a-photo { animation: polaroid-settle 1.75s calc(var(--i) * .11s) both; }
+.has-motion .a-strip.is-in .a-photo::before { animation: polaroid-frame 1.75s calc(var(--i) * .11s) both; }
+@keyframes polaroid-settle {
+  0%   { opacity: 0; transform: translate(var(--x), calc(var(--y) - 70px)) rotate(calc(var(--r) * 1.6)) scale(.94); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  24%  { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.8); }
+  46%  { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.8); animation-timing-function: cubic-bezier(.45, .05, .2, 1); }
+  90%  { transform: translate(0, 0) rotate(calc(var(--r) * -.05)) scale(1.005); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes polaroid-frame { 0%, 55% { opacity: 1; } 88%, 100% { opacity: 0; } }
+.has-motion .a-strip:not(.is-in) ~ .a-label { opacity: 0; }
+.has-motion .a-strip.is-in ~ .a-label { animation: label-pop .45s calc(1.7s + var(--i, 0) * .1s) both cubic-bezier(.3, 1.4, .5, 1); }
+.a-label-trek { --i: 1; } .a-label-life { --i: 2; } .a-label-chai { --i: 3; }
+@keyframes label-pop { from { opacity: 0; scale: .7; } }
+
+/* Colour on hover. Needs a colour version of the photo: see CLAUDE.md. */
+.a-photo .photo-colour {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.a-photo.is-colour .photo-colour { opacity: 1; }
+.a-photo { transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+@media (hover: hover) { .has-motion .a-strip.is-in .a-photo:hover { translate: 0 -6px; } }

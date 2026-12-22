@@ -58,6 +58,8 @@ Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without
 
 **Home:** `h-*` classes. The hero is held back by CSS until `custom.js` adds `hero-go`, and is restored to its plain markup afterwards (`hero-done`). `.h-stack` is an added wrapper around the three `h-card` layers, which are `position: sticky` inside it. To add a project, put another `h-card` in the wrapper; make it an `<a>` to get the "View" label.
 
+**About:** `a-*` classes. The portrait waits for `about-go`, then drops from its pin (`.photo-pin`, added by JS). The sparkles are painted into one picture; `STARS` in `custom.js` lists where the gold ones are so a glowing copy can twinkle on top. On tablet and phone `.a-sky` replaces the repeating `::before` background. Life photos are `a-photo`; the site's files are black and white, so to get colour on hover (tap on phones) add the colour version to `assets/images/` and put `data-colour="assets/images/NAME.jpg"` on the `a-photo` element, cropped the same as the black and white one.
+
 ## Design tokens
 
 | Role | Value |

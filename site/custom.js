@@ -611,6 +611,131 @@
     root.addEventListener("pointerleave", () => { mouse = null; update(null); });
   }
 
+  /* ======================================================================
+     ABOUT
+     ====================================================================== */
+
+  function about(page) {
+    portrait(page);
+    sky(page);
+    lifePhotos(page);
+  }
+
+  /* ----- The portrait ----- */
+  function portrait(page) {
+    const frame = page.querySelector(".a-portrait > div");
+    const img = frame?.querySelector("img");
+    if (!img) return;
+    frame.insertAdjacentHTML("beforeend", `<svg class="photo-pin" viewBox="0 0 26 30" aria-hidden="true">
+      <path d="M14.5 17 L18.5 29" stroke="#595959" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="14" cy="13.5" rx="9" ry="6.5" fill="#d9ab4a"/>
+      <path d="M8.2 6 C8.6 9 8.2 10.4 6.6 12.4 C9 16 18 16.4 21 12.8 C19 10.6 18.4 9 18.6 6 Z" fill="#f0c25c"/>
+      <ellipse cx="13.4" cy="5.6" rx="6" ry="4" fill="#ffd982"/>
+    </svg>`);
+    const go = () => page.classList.add("about-go");
+    if (performance.now() > 2300) go();
+    else Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]).then(go);
+
+    // Tilt: the photo leans towards the cursor anywhere in the first section.
+    const hero = page.querySelector(".a-hero");
+    if (!hero || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let goal = [0, 0], now = [0, 0], speed = [0, 0], running = false, last = 0;
+    const step = (time) => {
+      const dt = Math.min(.032, (time - last) / 1000 || .016);
+      last = time;
+      let moving = false;
+      for (const i of [0, 1]) {
+        speed[i] += ((goal[i] - now[i]) * 120 - speed[i] * 15) * dt;
+        now[i] += speed[i] * dt;
+        if (Math.abs(goal[i] - now[i]) > .01 || Math.abs(speed[i]) > .05) moving = true;
+      }
+      running = moving;
+      if (!moving) now = [...goal];
+      img.style.transform = now[0] || now[1] ? `perspective(1100px) rotateX(${now[0].toFixed(2)}deg) rotateY(${now[1].toFixed(2)}deg)` : "";
+      if (running) requestAnimationFrame(step);
+    };
+    const aim = (x, y) => {
+      goal = [x, y];
+      if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+    };
+    hero.addEventListener("pointermove", (e) => {
+      if (calm.matches || e.pointerType !== "mouse") return;
+      const box = frame.getBoundingClientRect();
+      const dx = (e.clientX - box.left - box.width / 2) / box.width;
+      const dy = (e.clientY - box.top - box.height / 2) / box.height;
+      aim(-8 * Math.tanh(dy * 1.3), 9 * Math.tanh(dx * 1.1));
+    });
+    hero.addEventListener("pointerleave", () => aim(0, 0));
+  }
+
+  /* ----- Sparkles -----
+     The stars are painted into the background picture. These are the gold ones:
+     centre x, centre y, half width, half height, on a 1400 x 933 picture.
+     A glowing copy twinkles exactly on top of each. */
+  const STARS = [
+    [188, 33, 16, 17], [418, 153, 30, 33], [114, 136, 16, 17], [285, 252, 31, 56], [643, 41, 15, 17],
+    [808, 66, 30, 50], [974, 165, 30, 32], [1159, 154, 14, 17], [649, 330, 27, 30], [713, 361, 22, 40],
+    [1208, 328, 30, 52], [1194, 386, 23, 28], [339, 449, 17, 21], [690, 633, 30, 32], [847, 685, 15, 17],
+    [397, 726, 15, 17], [160, 847, 28, 30], [61, 858, 32, 55], [886, 547, 23, 40], [1328, 602, 24, 40],
+    [618, 871, 15, 17], [972, 880, 28, 32], [1205, 841, 22, 40],
+  ];
+  function starLayer() {
+    const layer = document.createElement("div");
+    layer.className = "a-stars is-away";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = STARS.map(([x, y, w, h]) => {
+      const time = rand(4.5, 9);
+      return `<svg class="a-star" viewBox="-10 -10 20 20" preserveAspectRatio="none" style="left:${x / 14}%;top:${y / 9.33}%;width:${w / 7}%;height:${h / 4.665}%;--t:${time.toFixed(1)}s;--d:${(-Math.random() * time).toFixed(1)}s"><path d="M0 -10 C.4 -2 1.2 -.8 10 0 C1.2 .8 .4 2 0 10 C-.4 2 -1.2 .8 -10 0 C-1.2 -.8 -.4 -2 0 -10 Z"/></svg>`;
+    }).join("");
+    new IntersectionObserver(([e]) => layer.classList.toggle("is-away", !e.isIntersecting)).observe(layer);
+    return layer;
+  }
+  function sky(page) {
+    const main = page.querySelector(".a-main");
+    const wide = main?.querySelector(".a-sparkle");
+    if (!wide) return;
+    wide.append(starLayer());
+
+    // Tablet and phone repeat the picture down the page.
+    const narrow = document.createElement("div");
+    narrow.className = "a-sky";
+    main.prepend(narrow);
+    main.classList.add("has-sky");
+    const tile = () => {
+      if (innerWidth >= 1200) return;
+      const need = Math.ceil((main.offsetHeight + 40) / 866.7);
+      while (narrow.childElementCount < need) {
+        const el = document.createElement("div");
+        el.className = "a-sky-tile";
+        el.style.top = `${narrow.childElementCount * 866.7}px`;
+        el.innerHTML = '<div class="a-sky-picture"></div>';
+        el.append(starLayer());
+        narrow.append(el);
+      }
+      while (narrow.childElementCount > need) narrow.lastElementChild.remove();
+    };
+    new ResizeObserver(tile).observe(main);
+    tile();
+  }
+
+  /* ----- Life photos ----- */
+  function lifePhotos(page) {
+    page.querySelectorAll(".a-strip").forEach((strip) => onceInView(strip, .45, () => strip.classList.add("is-in")));
+    page.querySelectorAll(".a-photo[data-colour]").forEach((photo) => {
+      const grey = photo.querySelector("img");
+      const colour = new Image();
+      colour.className = "photo-colour";
+      colour.alt = "";
+      colour.onload = () => grey.parentElement.append(colour);
+      onceInView(photo, 0, () => { colour.src = photo.dataset.colour; });
+      const show = (on) => photo.classList.toggle("is-colour", on);
+      photo.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(true); });
+      photo.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(false); });
+      photo.addEventListener("click", () => { if (!matchMedia("(hover: hover)").matches) photo.classList.toggle("is-colour"); });
+    });
+  }
+
   document.querySelectorAll(".foot").forEach(footer);
   document.querySelectorAll(".page-home").forEach(home);
+  document.querySelectorAll(".page-about").forEach(about);
 })();
