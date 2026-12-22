@@ -1,1 +1,644 @@
 /* Your styles. Loaded after Framer's, on every page. */
+
+/* ==========================================================================
+   Responsive layout. The 1440px design is the reference.
+
+   1200px and up   the 1440 design, scaled to the screen width
+   810 to 1199px   tablet: text reflows, mockups scale to fit
+   up to 809px     phone: one column
+
+   Page prefixes: a- About, c- Circle case study, foot- footer on both.
+   Home's own tablet and phone layouts are in styles/index.css.
+   ========================================================================== */
+
+/* Registered as lengths so tan(atan2(a, b)) can turn "a / b" into a plain
+   number, which is what `zoom` needs. */
+@property --vw { syntax: "<length>"; inherits: true; initial-value: 1440px; }
+@property --content { syntax: "<length>"; inherits: true; initial-value: 1440px; }
+
+:root {
+  --gutter: 48px;
+  --vw: 100vw;
+  --content: calc(100vw - 2 * var(--gutter));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body { overflow-x: clip; }
+
+/* ---------- Navigation ---------- */
+:is(.page-about, .page-home) a:is([aria-label="Home"], [data-framer-name^="Frame"]) { display: flex; text-decoration: none; }
+.page-about .a-nav { left: 50%; translate: -50% 0; }
+
+/* Case studies: the same pill, fixed so there is always a way back. */
+.site-nav {
+  position: fixed;
+  z-index: 100;
+  top: 20px;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgb(242, 240, 228);
+  box-shadow: 0 0 4px #00000040;
+  font: 500 16px/1.2 "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+}
+.site-nav a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 99px;
+  color: rgb(89, 89, 89);
+  text-decoration: none;
+}
+.site-nav a.site-nav-home { padding: 0; }
+.site-nav svg { display: block; fill: #000; }
+
+/* The wrapper only matters below 1200px. */
+.c-figure-sharing { display: contents; }
+
+/* ---------- 1200px and up: the 1440 design, scaled ---------- */
+@media (min-width: 1200px) {
+  .page-home, .page-about, .page-circle {
+    width: 1440px !important;
+    zoom: tan(atan2(var(--vw), 1440px));
+  }
+  .site-nav { zoom: tan(atan2(var(--vw), 1440px)); }
+  .page-home [data-framer-name="nav - home"] { left: 50%; translate: -50% 0; }
+}
+@media (min-width: 1920px) {
+  /* Home has its own 1920 layout. */
+  .page-home {
+    width: 1920px !important;
+    zoom: tan(atan2(var(--vw), 1920px));
+  }
+}
+
+/* ---------- Below 1200px: tablet, and the base for phone ---------- */
+@media (max-width: 1199.98px) {
+  .page-about, .page-circle {
+    --body: 18px;
+    width: 100% !important;
+  }
+
+  /* Let the absolutely placed layers flow. */
+  .page-about :is(.a-hero, .a-portrait-frame, .a-hello, .a-tagline, .a-intro, .a-story, .a-collage, .a-story-title, .a-story-text, .a-life, .a-life-title, .a-strip, .a-closing, .a-peace),
+  .page-circle :is(.c-header, .c-title, .c-tagline, .c-date, .c-hero, .c-brief, .c-brief > *, .c-platforms, .c-platforms > *, .c-parts, .c-role, .c-role > *, .c-split > *, .c-player-section, .c-player-section > *, .c-feature, .c-feature > *, .c-end, .c-end-inner, .c-end-inner > *, .c-looking-block > *, .c-looking-title > *, .c-thoughts > *, .c-numbers-title, .c-numbers-list),
+  :is(.page-about, .page-circle) :is(.foot, .foot-inner, .foot-chai, .foot-links, .foot-links > *, .foot-name) {
+    position: relative;
+    inset: auto;
+  }
+  .page-about :is(.a-hero, .a-story, .a-life, .a-story-text, .a-intro),
+  .page-circle :is(.c-header, .c-brief, .c-platforms, .c-parts, .c-role, .c-player-section, .c-feature, .c-end, .c-end-inner),
+  .page-circle :is(.c-brief-text, .c-deliv-list, .c-platforms-text, .c-parts-text, .c-role-facts, .c-role-text, .c-work-text, .c-ps-text, .c-feature-problem, .c-feature-fix, .c-looking-text) {
+    width: 100%;
+    height: auto;
+  }
+  :is(.a-intro, .a-story-text, .c-brief-text, .c-platforms-text, .c-parts-text, .c-role-text, .c-work-text, .c-ps-text, .c-feature-problem, .c-feature-fix, .c-looking-text) .framer-text {
+    --framer-font-size: var(--body) !important;
+    --framer-line-height: 1.5em !important;
+  }
+  :is(.a-tagline, .a-story-title, .a-life-title, .c-how-sub, .c-platforms-title, .c-platforms-text, .c-feature-title) {
+    white-space: normal !important;
+  }
+  :is(.a-tagline, .a-story-title, .a-life-title, .c-platforms-title) { text-wrap: balance; }
+
+  /* ----- About ----- */
+  .page-about .a-main {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .page-about .a-sparkle { display: none; }
+  .page-about .a-main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("assets/images/J3PnS5rmP4zmrhCqgv9Nar5n38M.jpg") top center / 1300px auto;
+    opacity: .4;
+  }
+
+  .page-about .a-nav-wrap, .page-about .a-nav-bg { width: 100%; }
+  .page-about .a-hero {
+    display: grid;
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 40px;
+    padding: 128px var(--gutter) 72px;
+  }
+  .page-about .a-portrait-frame { grid-area: 1 / 1 / -1 / 2; width: 100%; height: auto; }
+  .page-about .a-portrait {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    transform: rotate(-3deg) !important;
+  }
+  .page-about .a-hello {
+    grid-area: 2 / 2;
+    justify-self: start;
+    margin-left: -64px;
+    transform: rotate(3deg) !important;
+    background-color: #f7f5ee;
+  }
+  .page-about .a-tagline { grid-area: 3 / 2; margin-top: 24px; }
+  .page-about .a-intro { grid-area: 4 / 2; margin-top: 24px; transform: none !important; }
+
+  .page-about .a-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 46%;
+    grid-template-rows: auto 1fr;
+    gap: 16px 40px;
+    align-items: start;
+    padding: 56px 0 56px var(--gutter);
+  }
+  .page-about .a-story-title { grid-area: 1 / 1; }
+  .page-about .a-story-text { grid-area: 2 / 1; }
+  .page-about .a-collage {
+    --z: calc(.46 * tan(atan2(calc(var(--vw) - var(--gutter)), 698px)));
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: 698px;
+    height: 656px;
+    zoom: var(--z);
+  }
+  .page-about .a-collage-trek { left: 0; bottom: 0; }
+  .page-about .a-collage-garden { right: -10px; top: 0; }
+
+  /* Labels share the photo strip's grid cell, so they are placed against it. */
+  .page-about .a-life {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding: 40px 0 72px;
+  }
+  .page-about .a-life-title { grid-row: 1; margin: 0 var(--gutter) 28px; }
+  .page-about .a-strip {
+    grid-row: 2;
+    width: 1440px;
+    zoom: tan(atan2(var(--vw), 1440px));
+  }
+  .page-about .a-label { grid-row: 2 / 3; grid-column: 1 / 2; inset: auto; z-index: 1; }
+  .page-about .a-label-concert { left: 2%; bottom: 12px; }
+  .page-about .a-label-trek { left: 27.4%; top: -11px; }
+  .page-about .a-label-life { left: 57%; bottom: 12px; }
+  .page-about .a-label-chai { left: 77.5%; top: 16px; }
+  .page-about .a-closing {
+    grid-row: 3;
+    width: auto;
+    justify-self: center;
+    margin: 56px var(--gutter) 0;
+    text-wrap: balance;
+  }
+  .page-about .a-closing .framer-text { --framer-font-size: 32px !important; --framer-text-alignment: center !important; }
+  .page-about .a-peace { grid-row: 4; justify-self: center; margin-top: 16px; }
+
+  /* ----- Circle ----- */
+  .page-circle.page-circle {
+    display: flex;
+    flex-direction: column;
+    gap: 88px;
+    height: auto;
+  }
+
+  .page-circle .c-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    column-gap: 40px;
+    padding: 96px var(--gutter) 0;
+  }
+  .page-circle .c-title { grid-area: 1 / 1 / 3 / 2; }
+  .page-circle .c-title .framer-text { --framer-font-size: clamp(130px, 18vw, 200px) !important; }
+  .page-circle .c-date { grid-area: 1 / 2; width: 100%; align-self: center; }
+  .page-circle .c-tagline { grid-area: 2 / 2; width: 100%; padding-bottom: 12px; }
+  .page-circle .c-hero {
+    --z: tan(atan2(var(--vw), 1440px));
+    grid-area: 3 / 1 / 4 / 3;
+    zoom: var(--z);
+    margin: calc(32px / var(--z)) 0 0 calc(-1 * var(--gutter) / var(--z));
+  }
+
+  .page-circle .c-brief {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px 48px;
+    padding: 0 var(--gutter);
+  }
+  .page-circle .c-brief-title { grid-area: 1 / 1; width: auto; }
+  .page-circle .c-brief-text { grid-area: 2 / 1; }
+  .page-circle .c-deliv-title { grid-area: 1 / 2; width: auto; }
+  .page-circle .c-deliv-list { grid-area: 2 / 2; }
+  .page-circle .c-how-title { grid-area: 3 / 1 / 4 / 3; width: auto; margin-top: 56px; }
+  .page-circle .c-how-sub { grid-area: 4 / 1 / 5 / 3; }
+  .page-circle .c-steps {
+    --z: tan(atan2(var(--content), 1199px));
+    grid-area: 5 / 1 / 6 / 3;
+    zoom: var(--z);
+    margin-top: calc(24px / var(--z));
+  }
+
+  .page-circle .c-platforms {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 var(--gutter);
+  }
+  .page-circle .c-platforms-title { order: 1; }
+  .page-circle .c-platforms-text { order: 2; }
+  .page-circle .c-platforms-bg {
+    grid-row: 3;
+    grid-column: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    background: #1c1734;
+  }
+  .page-circle .c-platforms-bg > * { display: none; }
+  .page-circle .c-platforms-bg, .page-circle .c-cards { margin-top: 20px; }
+  .page-circle .c-cards {
+    --z: min(1, tan(atan2(calc(var(--content) - 40px), 927px)));
+    grid-row: 3;
+    grid-column: 1;
+    justify-self: center;
+    zoom: var(--z);
+    margin: calc(68px / var(--z)) 0 calc(48px / var(--z));
+  }
+
+  .page-circle .c-parts {
+    left: auto;
+    transform: none !important;
+    padding: 0 var(--gutter);
+    box-sizing: border-box;
+  }
+  .page-circle .c-parts-figure {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    padding: 48px 0;
+    border-radius: 16px;
+    background: #1c1734;
+  }
+  .page-circle .c-parts-bg { display: none; }
+  .page-circle .c-parts-group {
+    position: relative;
+    inset: auto;
+    zoom: min(1, tan(atan2(calc(var(--content) - 40px), 969px)));
+  }
+
+  .page-circle .c-role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    grid-template-rows: auto 1fr;
+    gap: 24px 40px;
+    padding: 0 var(--gutter);
+  }
+  .page-circle .c-role-title { grid-area: 1 / 1; }
+  .page-circle .c-role-facts { grid-area: 2 / 1; }
+  .page-circle .c-role-text { grid-area: 1 / 2 / 3 / 3; }
+  .page-circle .c-line { grid-area: 3 / 1 / 4 / 3; width: 100%; height: 1px; margin: 32px 0; background: #ffffff1f; }
+  .page-circle .c-line > * { display: none; }
+  .page-circle .c-work-title { grid-area: 4 / 1; }
+  .page-circle .c-work-text { grid-area: 4 / 2; }
+  .page-circle .c-split {
+    grid-area: 5 / 1 / 6 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    height: auto;
+    margin: 40px calc(-1 * var(--gutter)) 0;
+    padding-bottom: 28px;
+    border-radius: 16px;
+    background: #1d1834;
+  }
+  .page-circle .c-split-figure {
+    flex: 0 0 1440px;
+    height: 916px;
+    zoom: tan(atan2(var(--vw), 1440px));
+  }
+  .page-circle .c-split-figure > :first-child { display: none; }
+  .page-circle .c-split-before, .page-circle .c-split-after { margin: 12px var(--gutter) 0; }
+
+  .page-circle .c-player-section, .page-circle .c-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 24px;
+    padding: 0 var(--gutter);
+  }
+  .page-circle .c-player-section { right: auto; }
+  .page-circle .c-big-title {
+    --z: tan(atan2(var(--vw), 1450px));
+    order: 0;
+    zoom: var(--z);
+    margin: 0 calc(-1 * var(--gutter) / var(--z)) -40px;
+    transform: none !important;
+  }
+  .page-circle .c-ps-title { order: 1; }
+  .page-circle .c-player-section > .c-figure { order: 2; }
+  .page-circle .c-ps-text { order: 3; }
+  .page-circle .c-feature-title { order: 1; }
+  .page-circle .c-feature-problem { order: 2; margin-top: -12px; }
+  .page-circle .c-feature > .c-figure { order: 3; }
+  .page-circle .c-feature-fix { order: 4; }
+
+  /* The four 710px wide pictures */
+  .page-circle .c-figure {
+    justify-self: center;
+    zoom: min(1.2, tan(atan2(var(--content), 710px)));
+  }
+  .page-circle .c-figure :is(.c-figure-bg) { border-radius: 24px; }
+  .page-circle .c-figure-top { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+  .page-circle .c-figure-sharing { display: block; flex: none; width: 710px; height: 585px; }
+  .page-circle .c-figure-sharing > * { translate: 0 -11px; }
+
+  .page-circle .c-compare {
+    --z: tan(atan2(var(--vw), 1440px));
+    order: 4;
+    zoom: var(--z);
+    margin: calc(24px / var(--z)) 0 0 calc(-1 * var(--gutter) / var(--z));
+  }
+
+  .page-circle .c-end-inner { display: flex; flex-direction: column; gap: 72px; }
+  .page-circle .c-numbers {
+    order: 1;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 28px var(--gutter) 40px;
+    border-radius: 32px;
+    background: #1d1734;
+  }
+  .page-circle .c-numbers-bg, .page-circle .c-numbers-panel { display: none; }
+  .page-circle .c-numbers-title { transform: none !important; margin-bottom: 16px; }
+  .page-circle .c-numbers-list {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: 16px;
+    background: #90a6df33;
+    transform: none !important;
+  }
+  .page-circle .c-numbers-row { width: 100%; }
+  .page-circle .c-looking {
+    order: 2;
+    width: auto;
+    height: auto;
+    margin: 0 24px;
+    padding: 56px 40px 64px;
+  }
+  .page-circle .c-looking-title { display: flex; align-items: center; gap: 20px; width: auto; height: auto; }
+  .page-circle .c-looking-title > :last-child { order: -1; }
+  .page-circle .c-looking-title .framer-text { --framer-font-size: 72px !important; }
+  .page-circle .c-looking-block { display: flex; flex-direction: column; gap: 12px; width: 100%; height: auto; }
+  .page-circle .c-looking-heading { order: -1; }
+  .page-circle .c-thoughts {
+    order: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    height: auto;
+  }
+  .page-circle .c-thoughts > :first-child { transform: none !important; }
+
+  /* ----- Footer on About and Circle, matching Home's tablet footer ----- */
+  :is(.page-about, .page-circle) .foot { order: 9; height: auto; background: none; }
+  :is(.page-about, .page-circle) .foot-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 48px var(--gutter) 88px;
+  }
+  :is(.page-about, .page-circle) .foot-bg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 32px 32px 0 0;
+  }
+  :is(.page-about, .page-circle) .foot-love { left: auto; right: var(--gutter); bottom: 32px; }
+  :is(.page-about, .page-circle) .foot-links { display: flex; flex-direction: row-reverse; gap: 20px; width: auto; height: auto; }
+  :is(.page-about, .page-circle) .foot-name { order: 3; width: 100%; transform: none !important; }
+  :is(.page-about, .page-circle) .foot-name .framer-text { --framer-font-size: 132px !important; white-space: nowrap; }
+  :is(.page-about, .page-circle) .foot-chai .framer-text { --framer-font-size: 20px !important; }
+  :is(.page-about, .page-circle) .foot-links .framer-text { --framer-font-size: 18px !important; }
+  :is(.page-about, .page-circle) .foot-love .framer-text { --framer-font-size: 14px !important; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 809.98px) {
+  :root { --gutter: 24px; }
+  .page-about, .page-circle { --body: 17px; }
+
+  /* ----- About ----- */
+  .page-about .a-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 112px var(--gutter) 40px;
+  }
+  .page-about .a-portrait-frame { width: min(76vw, 400px); }
+  .page-about .a-hello { align-self: center; margin: -28px 0 0; }
+  .page-about .a-tagline { margin-top: 32px; text-align: center; }
+  .page-about .a-tagline .framer-text { --framer-text-alignment: center !important; }
+
+  .page-about .a-story { display: flex; flex-direction: column; padding: 40px 0; }
+  .page-about .a-story-title { order: 1; padding: 0 var(--gutter); }
+  .page-about .a-story-text { order: 2; padding: 0 var(--gutter); box-sizing: border-box; }
+  .page-about .a-collage {
+    order: 3;
+    align-self: flex-end;
+    margin-top: 40px;
+    zoom: tan(atan2(calc(var(--vw) - var(--gutter)), 698px));
+  }
+  :is(.a-story-title, .a-life-title) .framer-text { --framer-font-size: 34px !important; }
+
+  /* Photo strip becomes two edge-to-edge rows of two. */
+  .page-about .a-strip {
+    --row1: tan(atan2(calc(var(--vw) - 12px), 812px));
+    --row2: tan(atan2(calc(var(--vw) - 12px), 568px));
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    zoom: 1;
+    overflow: visible;
+  }
+  .page-about :is(.a-photo-concert, .a-photo-trek) { zoom: calc(var(--row1) * .999); }
+  .page-about :is(.a-photo-life, .a-photo-chai) { zoom: calc(var(--row2) * .999); }
+  .page-about .a-label-concert { left: 10px; top: calc((100vw - 12px) * .4704 - 34px); bottom: auto; }
+  .page-about .a-label-trek { left: auto; right: 10px; top: -11px; }
+  .page-about .a-label-life { left: 10px; bottom: 12px; }
+  .page-about .a-label-chai { left: auto; right: 10px; top: calc((100vw - 12px) * .4704 + 24px); }
+  .page-about .a-closing .framer-text { --framer-font-size: 26px !important; }
+
+  /* ----- Circle ----- */
+  .page-circle.page-circle { gap: 72px; }
+  .page-circle .c-header {
+    display: flex;
+    flex-direction: column;
+    padding-top: 88px;
+  }
+  .page-circle .c-title .framer-text { --framer-font-size: 112px !important; }
+  .page-circle .c-date { order: 1; align-self: flex-start; margin-top: 8px; }
+  .page-circle .c-tagline { order: 2; margin-top: 8px; padding-bottom: 0; }
+  .page-circle .c-hero { order: 3; }
+  :is(.c-date, .c-tagline) .framer-text { --framer-text-alignment: left !important; }
+  .page-circle .c-date .framer-text { --framer-font-size: 16px !important; }
+  .page-circle .c-tagline .framer-text { --framer-font-size: 20px !important; }
+
+  .page-circle .c-brief { display: flex; flex-direction: column; }
+  .page-circle .c-brief-title { order: 1; }
+  .page-circle .c-brief-text { order: 2; }
+  .page-circle .c-deliv-title { order: 3; margin-top: 32px; }
+  .page-circle .c-deliv-list { order: 4; }
+  .page-circle .c-how-title { order: 5; margin-top: 40px; }
+  .page-circle .c-how-sub { order: 6; }
+  .page-circle .c-steps {
+    order: 7;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 36px;
+    width: 100%;
+    height: auto;
+    margin-top: 16px;
+    zoom: 1;
+  }
+  .page-circle .c-step { position: relative; inset: auto; }
+  .page-circle .c-arrow { display: none; }
+  .page-circle .c-step + .c-step::before {
+    content: "";
+    position: absolute;
+    left: 32px;
+    top: -35px;
+    width: 1.5px;
+    height: 32px;
+    background: #f2f0e4;
+  }
+  .page-circle .c-step + .c-step::after {
+    content: "";
+    position: absolute;
+    inset: -13px auto auto 28px;
+    width: 8px;
+    height: 8px;
+    border: solid #f2f0e4;
+    border-width: 0 1.5px 1.5px 0;
+    border-radius: 0;
+    rotate: 45deg;
+  }
+
+  .page-circle .c-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: auto;
+    height: auto;
+    margin: 52px 0 32px;
+    zoom: min(1, tan(atan2(calc(var(--content) - 24px), 318px)));
+  }
+  .page-circle .c-card { position: relative; inset: auto; }
+  .page-circle .c-card-chrome { order: 1; transform: rotate(-2deg) !important; }
+  .page-circle .c-card-chrome [data-framer-name="extension"] { transform: rotate(2deg) !important; }
+  .page-circle .c-card-desktop { order: 2; }
+  .page-circle .c-card-mobile { order: 3; transform: rotate(2deg) !important; }
+
+  .page-circle .c-parts-figure { padding: 32px 0; }
+  .page-circle .c-parts-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: calc(var(--content) - 40px);
+    height: auto;
+    zoom: 1;
+  }
+  .page-circle .c-parts-group > * { position: relative; inset: auto; }
+  .page-circle .c-caption { width: 100%; height: auto; }
+  .page-circle .c-caption > * {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    white-space: normal;
+    transform: none !important;
+  }
+  .page-circle .c-caption .framer-text { --framer-text-alignment: left !important; }
+  .page-circle .c-caption-wall { order: 1; }
+  .page-circle .c-wall { order: 2; align-self: center; zoom: min(1, tan(atan2(calc(var(--content) - 40px), 282px))); }
+  .page-circle .c-caption-player { order: 3; margin-top: 20px; }
+  .page-circle .c-player { order: 4; zoom: tan(atan2(calc(var(--content) - 40px), 635px)); }
+
+  .page-circle .c-role { display: flex; flex-direction: column; gap: 20px; }
+  .page-circle .c-line { margin: 24px 0; flex: none; }
+  .page-circle .c-role-title { order: 1; }
+  .page-circle .c-role-facts { order: 2; }
+  .page-circle .c-role-text { order: 3; }
+  .page-circle .c-line { order: 4; }
+  .page-circle .c-work-title { order: 5; }
+  .page-circle .c-work-text { order: 6; }
+  .page-circle .c-split { order: 7; padding-bottom: 20px; }
+  .page-circle .c-role-facts .framer-text { --framer-font-size: 17px !important; }
+  .page-circle :is(.c-split-before, .c-split-after) .framer-text { --framer-font-size: 16px !important; }
+
+  .page-circle .c-player-section, .page-circle .c-feature { gap: 20px; }
+  .page-circle .c-big-title { margin-bottom: 0; }
+  .page-circle .c-ps-title .framer-text { --framer-font-size: 36px !important; }
+  .page-circle .c-feature-title .framer-text { --framer-font-size: 32px !important; }
+  /* Dense pictures use the full screen width. */
+  .page-circle .c-figure {
+    --z: tan(atan2(calc(var(--vw) - 16px), 710px));
+    justify-self: start;
+    margin-left: calc(-16px / var(--z));
+    zoom: var(--z);
+  }
+
+  .page-circle .c-compare {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: var(--vw);
+    height: auto;
+    margin: 12px 0 0 calc(-1 * var(--gutter));
+    padding: 32px 16px;
+    box-sizing: border-box;
+    zoom: 1;
+  }
+  .page-circle .c-compare > * { position: relative; inset: auto; }
+  .page-circle .c-compare-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .page-circle .c-compare-before-label { order: 1; }
+  .page-circle .c-compare-before { order: 2; zoom: tan(atan2(calc(var(--vw) - 32px), 752px)); }
+  .page-circle .c-compare-after-label { order: 3; margin-top: 20px; }
+  .page-circle .c-compare-after { order: 4; zoom: tan(atan2(calc(var(--vw) - 32px), 851px)); }
+  .page-circle :is(.c-compare-before-label, .c-compare-after-label) .framer-text { --framer-font-size: 20px !important; }
+
+  .page-circle .c-end-inner { gap: 48px; }
+  .page-circle .c-numbers-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; align-items: start; }
+  .page-circle .c-numbers-row * { white-space: normal !important; }
+  .page-circle .c-numbers-row > *, .page-circle .c-numbers-row > * > * { width: 100%; min-width: 0; height: auto; }
+  .page-circle .c-numbers-row > * > :last-child .framer-text { --framer-font-size: 15px !important; }
+  .page-circle .c-looking { margin: 0 12px; padding: 36px 20px 40px; gap: 40px; }
+  .page-circle .c-looking-title { gap: 12px; }
+  .page-circle .c-looking-title .framer-text { --framer-font-size: clamp(40px, 13vw, 60px) !important; }
+  .page-circle .c-looking-heading .framer-text { --framer-font-size: 24px !important; }
+  .page-circle .c-thoughts .framer-text { --framer-font-size: min(30px, 7vw) !important; }
+  .page-circle .c-parts > :first-child { white-space: normal; }
+
+  .site-nav { top: 16px; gap: 2px; font-size: 13px; }
+
+  /* ----- Footer ----- */
+  :is(.page-about, .page-circle) .foot-inner { gap: 32px; padding: 32px var(--gutter) 72px; }
+  :is(.page-about, .page-circle) .foot-love { bottom: 24px; }
+  :is(.page-about, .page-circle) .foot-name .framer-text { --framer-font-size: min(16.2vw, 132px) !important; }
+  :is(.page-about, .page-circle) .foot-chai .framer-text { --framer-font-size: 16px !important; }
+  :is(.page-about, .page-circle) .foot-links .framer-text { --framer-font-size: 14px !important; }
+}

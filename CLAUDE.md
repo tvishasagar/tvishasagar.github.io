@@ -33,8 +33,18 @@ Preview: `npx serve site`, or open `site/index.html` directly.
 
 ## Breakpoints
 
-- Home: phone up to 809px, tablet 810 to 1439px, desktop 1440px and up, large 1920px and up.
-- **About and the Circle case study only have the 1440px desktop layout.** On smaller screens the content is cut off at the right edge. This is also true on the live Framer site.
+The 1440px design is the reference. All three pages share these ranges:
+
+- **1200px and up:** the 1440 design, scaled to the screen width with `zoom` (Home switches to its own 1920 layout from 1920px).
+- **810 to 1199px:** tablet. **Up to 809px:** phone.
+- Home's tablet and phone layouts are Framer's, in `styles/index.css`. Its desktop range was changed there to start at 1200px instead of 1440px.
+- About and Circle's tablet and phone layouts are in `custom.css`. They use readable classes added to the HTML: `page-*` on each page's root, `a-*` About, `c-*` Circle, `foot-*` footer.
+- `.c-figure-sharing` on Circle is an added wrapper. Above 1199px it is `display: contents`, so it has no effect.
+- `export.mjs --force` would remove these classes and the Home breakpoint change.
+
+## Navigation
+
+Home (the smiley), About, Resume. There is no "Work" item, by the owner's choice. Home and About use Framer's nav markup. Case studies use `<nav class="site-nav">` (styled in `custom.css`, fixed to the top), placed before `#main`, with its three icon symbols copied into that page's `#svg-templates`. Add the same to any new case study.
 
 ## Design tokens
 
@@ -53,8 +63,6 @@ Preview: `npx serve site`, or open `site/index.html` directly.
 
 ## Known issues in the original
 
-- About and Circle need tablet and phone layouts (see Breakpoints).
-- On About, the nav items are not links. On Home, "Work" is not a link. Circle has no nav.
 - Every page title is "My Framer Site".
 - Typo on About: "burried" should be "buried".
 - The Instagram link points to `/stories/daysofdrama/`, not the profile.
