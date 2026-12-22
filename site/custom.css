@@ -90,8 +90,7 @@ body { overflow-x: clip; }
 
   /* Let the absolutely placed layers flow. */
   .page-about :is(.a-hero, .a-portrait-frame, .a-hello, .a-tagline, .a-intro, .a-story, .a-collage, .a-story-title, .a-story-text, .a-life, .a-life-title, .a-strip, .a-closing, .a-peace),
-  .page-circle :is(.c-header, .c-title, .c-tagline, .c-date, .c-hero, .c-brief, .c-brief > *, .c-platforms, .c-platforms > *, .c-parts, .c-role, .c-role > *, .c-split > *, .c-player-section, .c-player-section > *, .c-feature, .c-feature > *, .c-end, .c-end-inner, .c-end-inner > *, .c-looking-block > *, .c-looking-title > *, .c-thoughts > *, .c-numbers-title, .c-numbers-list),
-  :is(.page-about, .page-circle) :is(.foot, .foot-inner, .foot-chai, .foot-links, .foot-links > *, .foot-name) {
+  .page-circle :is(.c-header, .c-title, .c-tagline, .c-date, .c-hero, .c-brief, .c-brief > *, .c-platforms, .c-platforms > *, .c-parts, .c-role, .c-role > *, .c-split > *, .c-player-section, .c-player-section > *, .c-feature, .c-feature > *, .c-end, .c-end-inner, .c-end-inner > *, .c-looking-block > *, .c-looking-title > *, .c-thoughts > *, .c-numbers-title, .c-numbers-list) {
     position: relative;
     inset: auto;
   }
@@ -410,9 +409,11 @@ body { overflow-x: clip; }
   }
   .page-circle .c-thoughts > :first-child { transform: none !important; }
 
-  /* ----- Footer on About and Circle, matching Home's tablet footer ----- */
-  :is(.page-about, .page-circle) .foot { order: 9; height: auto; background: none; }
-  :is(.page-about, .page-circle) .foot-inner {
+  /* ----- Footer: the same on every page (Home's tablet sizes) ----- */
+  .foot.foot { order: 9; position: relative; inset: auto; height: auto; }
+  .foot .foot-inner {
+    position: relative;
+    inset: auto;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -420,21 +421,22 @@ body { overflow-x: clip; }
     width: 100%;
     height: auto;
     box-sizing: border-box;
-    padding: 48px var(--gutter) 88px;
+    padding: 48px var(--gutter) 85px;
   }
-  :is(.page-about, .page-circle) .foot-bg {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 32px 32px 0 0;
-  }
-  :is(.page-about, .page-circle) .foot-love { left: auto; right: var(--gutter); bottom: 32px; }
-  :is(.page-about, .page-circle) .foot-links { display: flex; flex-direction: row-reverse; gap: 20px; width: auto; height: auto; }
-  :is(.page-about, .page-circle) .foot-name { order: 3; width: 100%; transform: none !important; }
-  :is(.page-about, .page-circle) .foot-name .framer-text { --framer-font-size: 132px !important; white-space: nowrap; }
-  :is(.page-about, .page-circle) .foot-chai .framer-text { --framer-font-size: 20px !important; }
-  :is(.page-about, .page-circle) .foot-links .framer-text { --framer-font-size: 18px !important; }
-  :is(.page-about, .page-circle) .foot-love .framer-text { --framer-font-size: 14px !important; }
+  .foot .foot-bg { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; border-radius: 32px 32px 0 0; }
+  .foot .foot-love { position: absolute; left: auto; right: var(--gutter); bottom: 32px; width: auto; white-space: pre; }
+  .foot .foot-chai { position: relative; inset: auto; order: 0; padding: 12px 16px; }
+  .foot .foot-links { position: relative; inset: auto; order: 1; display: flex; flex-flow: row; gap: 20px; width: auto; height: auto; }
+  .foot .foot-links > * { position: relative; inset: auto; }
+  /* The layers are stored right to left. */
+  .foot .foot-links > :nth-child(1) { order: 3; }
+  .foot .foot-links > :nth-child(2) { order: 2; }
+  .foot .foot-links > :nth-child(3) { order: 1; }
+  .foot .foot-name { position: relative; inset: auto; order: 2; width: 100%; height: 159px; transform: none !important; }
+  .foot .foot-name .framer-text { --framer-font-size: 132px !important; --framer-line-height: 1.1em !important; white-space: nowrap; }
+  .foot .foot-chai .framer-text { --framer-font-size: 20px !important; --framer-line-height: 1.2em !important; }
+  .foot .foot-links .framer-text { --framer-font-size: 18px !important; --framer-line-height: 1.2em !important; }
+  .foot .foot-love .framer-text { --framer-font-size: 11px !important; --framer-line-height: 1.2em !important; }
 }
 
 /* ---------- Phone ---------- */
@@ -635,10 +637,158 @@ body { overflow-x: clip; }
 
   .site-nav { top: 16px; gap: 2px; font-size: 13px; }
 
-  /* ----- Footer ----- */
-  :is(.page-about, .page-circle) .foot-inner { gap: 32px; padding: 32px var(--gutter) 72px; }
-  :is(.page-about, .page-circle) .foot-love { bottom: 24px; }
-  :is(.page-about, .page-circle) .foot-name .framer-text { --framer-font-size: min(16.2vw, 132px) !important; }
-  :is(.page-about, .page-circle) .foot-chai .framer-text { --framer-font-size: 16px !important; }
-  :is(.page-about, .page-circle) .foot-links .framer-text { --framer-font-size: 14px !important; }
+  /* ----- Footer (Home's phone sizes) ----- */
+  .foot .foot-inner { gap: 32px; padding: 32px var(--gutter) 69px; }
+  .foot .foot-love { bottom: 24px; }
+  .foot .foot-name { height: 72px; }
+  .foot .foot-name .framer-text { --framer-font-size: min(60px, 16.2vw) !important; }
+  .foot .foot-chai .framer-text { --framer-font-size: 16px !important; --framer-line-height: 18px !important; }
+  .foot .foot-links .framer-text { --framer-font-size: 13px !important; }
 }
+
+/* ==========================================================================
+   ANIMATION: FOOTER
+   Runs on any page whose footer uses the foot-* classes. Behaviour is in
+   custom.js. Hidden "before" states need html.has-motion, which custom.js adds,
+   so nothing disappears without JavaScript or with reduced motion on.
+   ========================================================================== */
+.foot { --cream: rgb(242, 240, 228); }
+.page-about .foot { background: none; }
+@media (min-width: 1200px) { .page-circle .foot-love { bottom: 51px; } }
+@media (min-width: 1920px) { .page-home .foot-love { translate: 0 13px; } .page-home .foot-name { translate: 0 3px; } }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ----- Name ----- */
+.foot .foot-name {
+  background: #000;          /* the paint is multiplied onto this, so it only shows on letters */
+  isolation: isolate;
+  touch-action: pan-y;       /* sideways drags paint, vertical ones still scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.foot .foot-name p { white-space: nowrap; }
+.fl, .fl-in { display: inline-block; white-space: pre; }
+.fl-in { transform-origin: 50% 85%; }
+.foot-paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.has-motion .foot-name.is-split:not(.is-in) .fl { visibility: hidden; }
+.has-motion .foot-name.is-rising p { clip-path: inset(-20% -5% 14% -5%); }
+.has-motion .foot-name.is-rising .fl { animation: fl-rise .95s calc(var(--i) * 65ms) both; }
+@keyframes fl-rise {
+  0%   { transform: translateY(90%) rotate(4deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  52%  { transform: translateY(-3.5%) rotate(-.8deg); animation-timing-function: ease-in-out; }
+  76%  { transform: translateY(.8%) rotate(.2deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
+/* ----- Let's grab chai ----- */
+.foot .foot-chai { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chai-spot { position: relative; }
+.chai-emoji { transition: opacity .15s; }
+.chai-cup {
+  position: absolute;
+  left: 50%;
+  bottom: -.3em;
+  width: 2em;
+  height: 1.8em;
+  margin-left: -1em;
+  overflow: visible;
+  opacity: 0;
+  scale: .5;
+  rotate: -14deg;
+  transform-origin: 50% 90%;
+  transition: opacity .15s, scale .4s cubic-bezier(.3, 1.7, .5, 1), rotate .4s cubic-bezier(.3, 1.7, .5, 1);
+  pointer-events: none;
+}
+.chai-cup * { vector-effect: none; }
+.chai-line { fill: none; stroke: rgb(242, 240, 228); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.chai-glass { fill: #000; }
+.chai-tea { fill: #c4844a; transform: translateY(36px); transition: transform .2s; }
+.chai-steam path { stroke-dasharray: .55 1.6; stroke-dashoffset: .56; opacity: 0; }
+.foot-chai.is-pouring .chai-emoji { opacity: 0; }
+.foot-chai.is-pouring .chai-cup { opacity: 1; scale: 1; rotate: 0deg; }
+.foot-chai.is-pouring .chai-tea { transform: none; transition: transform 1s .2s cubic-bezier(.3, .1, .3, 1); }
+.has-motion .foot-chai.is-pouring .chai-steam path { animation: chai-steam 2.2s calc(.9s + var(--i) * .35s) linear infinite; }
+html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray: none; opacity: .7; }
+@keyframes chai-steam {
+  0%   { stroke-dashoffset: .56; opacity: 0; }
+  25%  { opacity: .9; }
+  70%  { opacity: .6; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+.chai-note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 14px 16px 13px 17px;
+  background: rgb(255, 217, 130);
+  color: rgb(38, 38, 38);
+  font: 500 15px/1.3 "IBM Plex Mono", monospace;
+  white-space: nowrap;
+  box-shadow: 2px 2px 2px #00000026;
+  rotate: -2deg;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s, visibility .2s, transform .2s;
+  pointer-events: none;
+}
+.chai-note.is-on { opacity: 1; visibility: visible; }
+.has-motion .chai-note { transform: translateY(8px) scale(.9); }
+.has-motion .chai-note.is-on { transform: none; transition: opacity .15s, transform .4s cubic-bezier(.3, 1.7, .5, 1); }
+
+/* ----- Hand-drawn underlines ----- */
+.foot .foot-links a.is-inked { position: relative; }
+.foot .foot-links.has-ink :is(p, a, span) { text-decoration: none !important; }
+.ink-line {
+  position: absolute;
+  left: 0;
+  bottom: -.2em;
+  width: 100%;
+  height: .4em;
+  overflow: visible;
+  pointer-events: none;
+}
+.ink-line path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 1 1.2; }
+.has-motion .foot-links:not(.is-in) .ink-line path { stroke-dashoffset: 1.05; opacity: 0; }
+.has-motion .foot-links.is-in .ink-line path { transition: stroke-dashoffset .7s calc(var(--i) * .16s) ease-out; }
+.has-motion .foot-links a.is-redrawing .ink-line path { animation: ink-draw .55s ease-out; }
+@keyframes ink-draw { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+
+/* ----- Made with love ----- */
+.foot .foot-love { z-index: 2; }
+.love-heart {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.love-heart::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+.has-motion .foot.is-near .love-heart { animation: heart-beat 1.5s ease-in-out infinite; }
+@keyframes heart-beat {
+  0%, 45%, 100% { scale: 1; }
+  12% { scale: 1.22; }
+  22% { scale: 1.02; }
+  32% { scale: 1.16; }
+}
+.tiny-heart { position: fixed; z-index: 200; left: 0; top: 0; pointer-events: none; will-change: transform; }
+
+.foot :is(.foot-chai, .love-heart):focus-visible { outline: 2px solid rgb(255, 217, 130); outline-offset: 4px; }

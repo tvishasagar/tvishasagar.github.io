@@ -46,6 +46,12 @@ The 1440px design is the reference. All three pages share these ranges:
 
 Home (the smiley), About, Resume. There is no "Work" item, by the owner's choice. Home and About use Framer's nav markup. Case studies use `<nav class="site-nav">` (styled in `custom.css`, fixed to the top), placed before `#main`, with its three icon symbols copied into that page's `#svg-templates`. Add the same to any new case study.
 
+## Animations
+
+Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without asking. `custom.js` adds `html.has-motion` unless the visitor prefers reduced motion, and "before" states depend on it, so content is never hidden without JavaScript.
+
+**Footer (same on every page, including new ones):** give the footer layers these classes and it works by itself: `foot > foot-inner > foot-bg, foot-name, foot-chai, foot-links, foot-love`. The chai button copies the address from the footer's `mailto:` link. The paint canvas is multiplied onto a black `foot-name`, which is why paint only shows inside the letters. Tablet and phone footer sizes come from `custom.css` on all pages, including Home.
+
 ## Design tokens
 
 | Role | Value |
