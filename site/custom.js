@@ -1,4 +1,5 @@
-// Your animations. Loaded on every page. Plain JavaScript, no libraries.
+// Your animations. Loaded on every page. Plain JavaScript, plus Lenis for
+// smooth scrolling (vendor/lenis, version 1.3.32).
 // Styles for everything here are in custom.css.
 
 (() => {
@@ -56,6 +57,20 @@
       fn();
     }, { threshold });
     io.observe(el);
+  }
+
+  /* ======================================================================
+     SMOOTH SCROLLING (Lenis)
+     Smooths the mouse wheel and trackpad. Touch keeps the phone's own
+     scrolling, and Lenis turns itself off for reduced motion.
+     Case studies (pages with .site-nav) scroll natively: reading comes first.
+     ====================================================================== */
+
+  if (!document.querySelector(".site-nav")) {
+    const script = document.createElement("script");
+    script.src = new URL("vendor/lenis/lenis.min.js", document.currentScript.src).href;
+    script.onload = () => { window.lenis = new Lenis({ autoRaf: true, lerp: .12, stopInertiaOnNavigate: true }); };
+    document.head.append(script);
   }
 
   /* ======================================================================
@@ -445,5 +460,157 @@
     el.animate(frames, { duration, fill: "forwards" }).onfinish = () => el.remove();
   }
 
+  /* ======================================================================
+     HOME
+     ====================================================================== */
+
+  function home(page) {
+    hero(page);
+    page.querySelectorAll(".h-hello").forEach((pill) => wave(pill));
+    page.querySelectorAll(".h-stack").forEach(cardStack);
+    viewLabel([...page.querySelectorAll("a.h-card")]);
+  }
+
+  /* ----- Hero lines, then the marker behind "think" ----- */
+  function hero(page) {
+    // Too late to start (slow connection): the hero is already showing.
+    if (calm.matches || performance.now() > 2300) return;
+    const soon = new Promise((r) => setTimeout(r, 900));
+    Promise.race([document.fonts.ready, soon]).then(() => {
+      const title = [...page.querySelectorAll(".h-title")].find(shown);
+      if (!title) return;
+      const before = title.innerHTML;
+      splitWords(title);
+      page.classList.add("hero-go");
+      setTimeout(() => {              // back to the plain text once it is done
+        title.innerHTML = before;
+        page.classList.replace("hero-go", "hero-done");
+      }, 2100);
+    });
+  }
+
+  /** Wrap words in spans, numbered by the line they sit on. */
+  function splitWords(el) {
+    const nodes = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    const words = [];
+    for (const node of nodes) {
+      node.replaceWith(...node.data.split(/(\s+)/).filter(Boolean).map((bit) => {
+        if (!bit.trim()) return bit;
+        const word = document.createElement("span");
+        word.className = "h-word";
+        word.textContent = bit;
+        words.push(word);
+        return word;
+      }));
+    }
+    let line = -1, word = 0, bottom = -Infinity;
+    const middles = words.map((w) => { const r = w.getBoundingClientRect(); return [r.top + r.height / 2, r.bottom]; });
+    words.forEach((w, i) => {
+      if (middles[i][0] > bottom) { line++; word = 0; bottom = middles[i][1]; }
+      w.style.setProperty("--line", line);
+      w.style.setProperty("--word", word++);
+    });
+  }
+
+  /* ----- Hi, I'm Tvisha ----- */
+  function wave(pill) {
+    const hands = [...pill.querySelectorAll("p")].map((p) => wrapMatch(p, /\u{1F44B}/u, "h-hand")).filter(Boolean);
+    const go = () => hands.filter(shown).forEach((h) => h.classList.add("is-waving"));
+    hands.forEach((h) => h.addEventListener("animationend", () => h.classList.remove("is-waving")));
+    setTimeout(go, 1000);
+    pill.addEventListener("pointerenter", go);
+  }
+
+  /* ----- Cards that stack ----- */
+  function cardStack(stack) {
+    const cards = [...stack.querySelectorAll(".h-card")].map((el) => ({ el, images: [...el.querySelectorAll("img")] }));
+
+    // Pin each card when its bottom edge reaches the bottom of the screen,
+    // so nothing on it is covered before it has been seen.
+    const pin = () => {
+      for (const { el } of cards) {
+        const height = el.getBoundingClientRect().height;
+        const zoom = height / parseFloat(getComputedStyle(el).height) || 1;
+        el.style.setProperty("--stick", `${Math.min(0, (innerHeight - height) / zoom).toFixed(2)}px`);
+      }
+      queue();
+    };
+
+    // The image eases from slightly large to its real size as the card arrives.
+    let queued = false;
+    const zoomImages = () => {
+      queued = false;
+      const boxes = cards.map(({ el }) => el.getBoundingClientRect());
+      for (const [i, { el, images }] of cards.entries()) {
+        const box = boxes[i], next = boxes[i + 1];
+        // Fully covered: fade out so it can't peek past the rounded corners.
+        el.style.opacity = !calm.matches && next && next.top - box.top < 8 ? "0" : "";
+        if (box.top > innerHeight + 100 || box.bottom < -100) continue;
+        const seen = calm.matches ? 1 : clamp((innerHeight - box.top) / Math.min(box.height, innerHeight), 0, 1);
+        const size = 1 + .09 * (1 - seen) ** 1.4;
+        for (const img of images) img.style.transform = size > 1.0005 ? `scale(${size.toFixed(4)})` : "";
+      }
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(zoomImages); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", pin);
+    calm.addEventListener("change", queue);
+    new ResizeObserver(pin).observe(stack);
+    pin();
+
+    // Tabbing to a link on a covered card brings that card back into view.
+    stack.addEventListener("focusin", (e) => {
+      if (calm.matches || !e.target.matches(":focus-visible")) return;
+      let top = stack.getBoundingClientRect().top + scrollY;
+      for (const { el } of cards) {
+        const height = el.getBoundingClientRect().height;
+        if (el.contains(e.target)) { scrollTo({ top: top + Math.min(0, height - innerHeight) }); return; }
+        top += height;
+      }
+    });
+  }
+
+  /* ----- "View" follows the cursor on cards that are links ----- */
+  function viewLabel(cards) {
+    if (!cards.length || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const label = document.createElement("div");
+    label.className = "view-label";
+    label.setAttribute("aria-hidden", "true");
+    label.textContent = "View";
+    document.body.append(label);
+    let x = 0, y = 0, goalX = 0, goalY = 0, on = false, running = false, last = 0;
+
+    const step = (now) => {
+      const pull = calm.matches ? 1 : 1 - Math.exp(-(now - last) / 70);
+      last = now;
+      x += (goalX - x) * pull;
+      y += (goalY - y) * pull;
+      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      running = on || Math.hypot(goalX - x, goalY - y) > .5;
+      if (running) requestAnimationFrame(step);
+    };
+    const update = (target) => {
+      const now = !!target && cards.some((c) => c.contains(target));
+      if (now && !on) { x = goalX; y = goalY; }
+      on = now;
+      label.classList.toggle("is-on", on);
+      if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+    };
+    let mouse = null;
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      mouse = [e.clientX, e.clientY];
+      goalX = Math.min(e.clientX + 16, innerWidth - label.offsetWidth - 8);
+      goalY = Math.min(e.clientY + 18, innerHeight - label.offsetHeight - 8);
+      update(e.target);
+    }, { passive: true });
+    // Cards also move under a still cursor.
+    addEventListener("scroll", () => { if (mouse) update(document.elementFromPoint(...mouse)); }, { passive: true });
+    root.addEventListener("pointerleave", () => { mouse = null; update(null); });
+  }
+
   document.querySelectorAll(".foot").forEach(footer);
+  document.querySelectorAll(".page-home").forEach(home);
 })();

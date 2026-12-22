@@ -48,9 +48,15 @@ Home (the smiley), About, Resume. There is no "Work" item, by the owner's choice
 
 ## Animations
 
-Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without asking. `custom.js` adds `html.has-motion` unless the visitor prefers reduced motion, and "before" states depend on it, so content is never hidden without JavaScript.
+Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without asking, except Lenis, which the owner has chosen for this site.
+
+**Smooth scrolling:** use Lenis (1.3.32, in `site/vendor/lenis/`, loaded by `custom.js`). It runs on every page except case studies, which are detected by `.site-nav` and scroll natively, because the owner's brief says never to take over scrolling there. Touch scrolling stays native. The instance is `window.lenis`; use `lenis.scrollTo()` for animated jumps.
+
+**Hidden states:** `custom.js` adds `html.has-motion` unless the visitor prefers reduced motion, and "before" states depend on it, so content is never hidden without JavaScript.
 
 **Footer (same on every page, including new ones):** give the footer layers these classes and it works by itself: `foot > foot-inner > foot-bg, foot-name, foot-chai, foot-links, foot-love`. The chai button copies the address from the footer's `mailto:` link. The paint canvas is multiplied onto a black `foot-name`, which is why paint only shows inside the letters. Tablet and phone footer sizes come from `custom.css` on all pages, including Home.
+
+**Home:** `h-*` classes. The hero is held back by CSS until `custom.js` adds `hero-go`, and is restored to its plain markup afterwards (`hero-done`). `.h-stack` is an added wrapper around the three `h-card` layers, which are `position: sticky` inside it. To add a project, put another `h-card` in the wrapper; make it an `<a>` to get the "View" label.
 
 ## Design tokens
 

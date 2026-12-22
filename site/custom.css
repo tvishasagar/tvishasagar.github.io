@@ -792,3 +792,71 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
 .tiny-heart { position: fixed; z-index: 200; left: 0; top: 0; pointer-events: none; will-change: transform; }
 
 .foot :is(.foot-chai, .love-heart):focus-visible { outline: 2px solid rgb(255, 217, 130); outline-offset: 4px; }
+
+/* ==========================================================================
+   ANIMATION: HOME
+   ========================================================================== */
+.h-stack { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; width: 100%; }
+
+/* ----- Hero: lines, then the marker ----- */
+/* Hold the hero back until custom.js starts it. If the script never arrives,
+   the hold runs out after 2.5s and everything shows. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .page-home:not(.hero-go, .hero-done) :is(.h-hello, .h-mark, .h-title, .h-sub, .h-open, .h-scroll) { animation: hero-hold 2.5s; }
+}
+@keyframes hero-hold { from, to { opacity: 0; } }
+@keyframes hero-up { from { opacity: 0; translate: 0 16px; } }
+@keyframes hero-word {
+  from { transform: translateY(70%); clip-path: inset(0 -6% 100% -6%); }
+  to   { transform: none; clip-path: inset(-25% -6% -25% -6%); }
+}
+@keyframes marker-box {
+  from { clip-path: polygon(0 0, 0 0, -7% 100%, 0 100%); }
+  to   { clip-path: polygon(0 0, 107% 0, 100% 100%, 0 100%); }
+}
+@keyframes marker-text { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+.hero-go .h-hello { animation: hero-up .6s both cubic-bezier(.2, .8, .3, 1); }
+.h-word { display: inline-block; white-space: pre; }
+.hero-go .h-word { animation: hero-word .75s calc(.2s + var(--line) * .22s + var(--word) * .03s) both cubic-bezier(.2, .8, .25, 1); }
+.hero-go .h-mark { animation: marker-box .5s 1.15s both cubic-bezier(.5, .1, .3, 1); }
+.hero-go .h-title mark {
+  background: linear-gradient(rgb(255, 217, 130), rgb(255, 217, 130)) left / 100% 100% no-repeat !important;
+  animation: marker-text .5s 1.15s both cubic-bezier(.5, .1, .3, 1);
+}
+.hero-go .h-sub { animation: hero-up .7s .75s both cubic-bezier(.2, .8, .3, 1); }
+.hero-go .h-open { animation: hero-up .7s .9s both cubic-bezier(.2, .8, .3, 1); }
+.hero-go .h-scroll { animation: hero-up .7s 1.05s both cubic-bezier(.2, .8, .3, 1); }
+
+/* ----- The wave ----- */
+.h-hand { display: inline-block; transform-origin: 70% 75%; }
+.has-motion .h-hand.is-waving { animation: hand-wave 1.2s ease-in-out; }
+@keyframes hand-wave {
+  0%, 100% { rotate: 0deg; }
+  15%, 45%, 75% { rotate: 16deg; }
+  30%, 60% { rotate: -9deg; }
+}
+
+/* ----- Project cards ----- */
+/* --stick is set by custom.js: a card pins once you have seen its bottom. */
+.has-motion .h-stack .h-card { position: sticky; top: var(--stick, 0px); }
+.has-motion .h-card img { will-change: transform; }
+
+.view-label {
+  position: fixed;
+  z-index: 150;
+  top: 0;
+  left: 0;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: rgb(255, 217, 130);
+  color: rgb(38, 38, 38);
+  font: 500 16px/1.2 "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 2px #00000026;
+  pointer-events: none;
+  opacity: 0;
+  scale: .6;
+  transition: opacity .15s, scale .3s cubic-bezier(.3, 1.4, .5, 1);
+}
+.view-label.is-on { opacity: 1; scale: 1; }
