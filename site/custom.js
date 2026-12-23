@@ -416,7 +416,7 @@
 
   /* ----- Hand-drawn underlines ----- */
   function links(el) {
-    [...el.querySelectorAll("a")].reverse().forEach((a, i) => {
+    [...el.querySelectorAll("a")].forEach((a, i) => {
       // 12 units per letter, with a wobble that differs for each link.
       const w = Math.max(3, a.textContent.trim().length) * 12;
       const bump = [2.2, -1.8, 2.6][i % 3];

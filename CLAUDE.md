@@ -83,6 +83,10 @@ Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without
 | Project titles | IBM Plex Sans Condensed 700 and 300, 42px |
 | Card corners | 40px desktop, 32px tablet, 24px phone. Pills 99px |
 
-## Known issues in the original
+## Accessibility
 
-- The Instagram link points to `/stories/daysofdrama/`, not the profile.
+- Every page has one `h1`, then `h2`/`h3` in reading order. They are Framer text layers with the `p` swapped for a heading tag (keep `class="framer-text"`, which resets the browser's heading look).
+- The order in the HTML matches the order on screen: headings before their text, footer last, footer links Mail, LinkedIn, Instagram.
+- Photos have `alt` text. Circle's mockups are built from many small layers, so the outer layer has `role="img"` and an `aria-label`, which stops screen readers reading the fake interface text.
+- Links have a larger invisible tap area (`::after`, or `::before` on card buttons, whose border is `::after`).
+- Smallest page text is 12px, apart from text inside mockups and the 12px desktop labels, which shrink with the page between 1200 and 1440px.

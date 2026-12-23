@@ -428,15 +428,11 @@ body { overflow-x: clip; }
   .foot .foot-chai { position: relative; inset: auto; order: 0; padding: 12px 16px; }
   .foot .foot-links { position: relative; inset: auto; order: 1; display: flex; flex-flow: row; gap: 20px; width: auto; height: auto; }
   .foot .foot-links > * { position: relative; inset: auto; }
-  /* The layers are stored right to left. */
-  .foot .foot-links > :nth-child(1) { order: 3; }
-  .foot .foot-links > :nth-child(2) { order: 2; }
-  .foot .foot-links > :nth-child(3) { order: 1; }
   .foot .foot-name { position: relative; inset: auto; order: 2; width: 100%; height: 159px; transform: none !important; }
   .foot .foot-name .framer-text { --framer-font-size: 132px !important; --framer-line-height: 1.1em !important; white-space: nowrap; }
   .foot .foot-chai .framer-text { --framer-font-size: 16px !important; --framer-line-height: 1.2em !important; }
   .foot .foot-links .framer-text { --framer-font-size: 14.4px !important; --framer-line-height: 1.2em !important; }
-  .foot .foot-love .framer-text { --framer-font-size: 11px !important; --framer-line-height: 1.2em !important; }
+  .foot .foot-love .framer-text { --framer-font-size: 12px !important; --framer-line-height: 1.2em !important; }
 }
 
 /* ---------- Phone ---------- */
@@ -809,7 +805,7 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
 /* Hold the hero back until custom.js starts it. If the script never arrives,
    the hold runs out after 2.5s and everything shows. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .page-home:not(.hero-go, .hero-done) :is(.h-hello, .h-mark, .h-title, .h-sub, .h-open, .h-scroll) { animation: hero-hold 2.5s; }
+  .page-home:not(.hero-go, .hero-done) :is(.h-hello, .h-mark, .h-title, .h-sub, .h-open) { animation: hero-hold 2.5s; }
 }
 @keyframes hero-hold { from, to { opacity: 0; } }
 @keyframes hero-up { from { opacity: 0; translate: 0 16px; } }
@@ -833,7 +829,6 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
 }
 .hero-go .h-sub { animation: hero-up .7s .75s both cubic-bezier(.2, .8, .3, 1); }
 .hero-go .h-open { animation: hero-up .7s .9s both cubic-bezier(.2, .8, .3, 1); }
-.hero-go .h-scroll { animation: hero-up .7s 1.05s both cubic-bezier(.2, .8, .3, 1); }
 
 /* ----- The wave ----- */
 .h-hand { display: inline-block; transform-origin: 70% 75%; }
@@ -946,3 +941,66 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   transition: opacity .5s;
 }
 .a-photo.is-colour .photo-colour { opacity: 1; }
+
+
+/* ==========================================================================
+   CLEANUP: readability, tap areas, keyboard focus, spacing
+   ========================================================================== */
+
+/* ----- Home: small label and the intro ----- */
+/* Divided by the page's zoom, so it stays 12px on smaller laptops too. */
+.page-home .h-open .framer-text {
+  --framer-font-size: 12px !important;
+  --framer-line-height: 1.3em !important;
+}
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+  .page-home .h-open .framer-text { --framer-font-size: calc(12px / tan(atan2(var(--vw), 1440px))) !important; }
+}
+@media (min-width: 1920px) {
+  .page-home .h-open .framer-text { --framer-font-size: 14px !important; }
+}
+@media (max-width: 809.98px) {
+  .page-home .h-card [data-framer-name]:is([data-framer-name*="·"], [data-framer-name="View case study"], [data-framer-name^="Visit" i]) > .framer-text,
+  .page-home .foot-love .framer-text {
+    --framer-font-size: 12px !important;
+    --framer-line-height: 1.3em !important;
+  }
+}
+.page-home .h-sub .framer-text { --framer-text-color: rgb(89, 89, 89) !important; }
+
+/* Nothing to open yet, so no arrow. */
+.page-home .soon-arrow { display: none; }
+
+/* The empty space above the footer, closer to the tablet and phone spacing. */
+@media (min-width: 1200px) {
+  .page-home .foot { height: 700px; }
+  .page-home .foot-inner { top: 152px; }
+}
+@media (min-width: 1920px) {
+  .page-home .foot { height: 934px; }
+  .page-home .foot-inner { top: 203px; }
+}
+
+/* ----- Tap areas: bigger than they look, nothing moves ----- */
+.foot .foot-links a { position: relative; }
+.foot .foot-links a::after { content: ""; position: absolute; inset: -14px -10px; }
+:is([data-framer-name^="nav - "], .site-nav) > a { position: relative; }
+:is([data-framer-name^="nav - "], .site-nav) > a::after { content: ""; position: absolute; inset: -6px 0; }
+.h-card a { position: relative; }
+.h-card a::before { content: ""; position: absolute; inset: -10px -4px; } /* ::after is their border */
+
+/* ----- Keyboard focus: ink on cream, yellow on black ----- */
+a:focus-visible { outline: 2px solid rgb(38, 38, 38); outline-offset: 2px; border-radius: 99px; }
+.foot .foot-links a:focus-visible { outline-color: rgb(255, 217, 130); outline-offset: 6px; border-radius: 6px; }
+a.h-card:focus-visible { outline: 4px solid rgb(255, 217, 130); outline-offset: -8px; border-radius: 48px; }
+.h-card a:focus-visible { outline-color: rgb(255, 217, 130); box-shadow: 0 0 0 5px rgb(38, 38, 38); }
+
+/* ----- Circle, desktop: panels meet the screen edge, and each explanation
+   follows its problem instead of sitting at the bottom of the picture ----- */
+@media (min-width: 1200px) {
+  .page-circle :is(.c-player-section > .c-figure, .c-compare) { left: 0; }
+  .page-circle .c-feature { left: 0; }
+  .page-circle :is(.c-ps-title, .c-ps-text) { left: 730px; }
+  .page-circle .c-ps-text { top: 412px; }
+  .page-circle .c-feature-fix { top: 127px; }
+}
