@@ -66,7 +66,7 @@ body { overflow-x: clip; }
 
 /* ---------- 1200px and up: the 1440 design, scaled ---------- */
 @media (min-width: 1200px) {
-  .page-home, .page-about, .page-circle {
+  .page-home, .page-about, .page-circle, .page-instead {
     width: 1440px !important;
     zoom: tan(atan2(var(--vw), 1440px));
   }
@@ -142,7 +142,7 @@ body { overflow-x: clip; }
   .page-about .a-hello {
     grid-area: 2 / 2;
     justify-self: start;
-    margin-left: -64px;
+    margin-left: 0;
     transform: rotate(3deg) !important;
     background-color: #f7f5ee;
   }
@@ -428,8 +428,8 @@ body { overflow-x: clip; }
   .foot .foot-chai { position: relative; inset: auto; order: 0; padding: 12px 16px; }
   .foot .foot-links { position: relative; inset: auto; order: 1; display: flex; flex-flow: row; gap: 20px; width: auto; height: auto; }
   .foot .foot-links > * { position: relative; inset: auto; }
-  .foot .foot-name { position: relative; inset: auto; order: 2; width: 100%; height: 159px; transform: none !important; }
-  .foot .foot-name .framer-text { --framer-font-size: 132px !important; --framer-line-height: 1.1em !important; white-space: nowrap; }
+  .foot .foot-name { position: relative; inset: auto; order: 2; width: 100%; height: auto; transform: none !important; }
+  .foot .foot-name .framer-text { --framer-font-size: calc((100vw - 2 * var(--gutter)) / 5.2) !important; --framer-text-alignment: left !important; --framer-line-height: 1.1em !important; white-space: nowrap; }
   .foot .foot-chai .framer-text { --framer-font-size: 16px !important; --framer-line-height: 1.2em !important; }
   .foot .foot-links .framer-text { --framer-font-size: 14.4px !important; --framer-line-height: 1.2em !important; }
   .foot .foot-love .framer-text { --framer-font-size: 12px !important; --framer-line-height: 1.2em !important; }
@@ -448,8 +448,8 @@ body { overflow-x: clip; }
     padding: 112px var(--gutter) 40px;
   }
   .page-about .a-portrait-frame { width: min(76vw, 400px); }
-  .page-about .a-hello { align-self: center; margin: -28px 0 0; }
-  .page-about .a-tagline { margin-top: 32px; text-align: center; }
+  .page-about .a-hello { align-self: center; margin: 28px 0 0; }
+  .page-about .a-tagline { margin-top: 12px; text-align: center; }
   .page-about .a-tagline .framer-text { --framer-text-alignment: center !important; }
 
   .page-about .a-story { display: flex; flex-direction: column; padding: 40px 0; }
@@ -479,7 +479,7 @@ body { overflow-x: clip; }
   .page-about .a-label-trek { left: auto; right: 10px; top: -11px; }
   .page-about .a-label-life { left: 10px; bottom: 12px; }
   .page-about .a-label-chai { left: auto; right: 10px; top: calc((100vw - 12px) * .4704 + 24px); }
-  .page-about .a-closing .framer-text { --framer-font-size: 26px !important; }
+  .page-about .a-closing .framer-text { --framer-font-size: 32px !important; }
 
   /* ----- Circle ----- */
   .page-circle.page-circle { gap: 72px; }
@@ -636,8 +636,6 @@ body { overflow-x: clip; }
   /* ----- Footer (Home's phone sizes) ----- */
   .foot .foot-inner { gap: 32px; padding: 32px var(--gutter) 69px; }
   .foot .foot-love { bottom: 24px; }
-  .foot .foot-name { height: 72px; }
-  .foot .foot-name .framer-text { --framer-font-size: min(60px, 16.2vw) !important; }
   .foot .foot-chai .framer-text { --framer-font-size: 16px !important; --framer-line-height: 18px !important; }
   .foot .foot-links .framer-text { --framer-font-size: 13px !important; }
 }
@@ -645,8 +643,8 @@ body { overflow-x: clip; }
 /* ==========================================================================
    ANIMATION: FOOTER
    Runs on any page whose footer uses the foot-* classes. Behaviour is in
-   custom.js. Hidden "before" states need html.has-motion, which custom.js adds,
-   so nothing disappears without JavaScript or with reduced motion on.
+   custom.js. Hidden "before" states need html.foot-motion, which custom.js adds
+   on every page, case studies included, so nothing disappears without JavaScript or with reduced motion on.
    ========================================================================== */
 .foot { --cream: rgb(242, 240, 228); }
 .page-about .foot { background: none; }
@@ -658,6 +656,8 @@ body { overflow-x: clip; }
   .foot .foot-links { scale: .8; transform-origin: 100% 50%; }
 }
 @media (min-width: 1920px) { .page-home .foot-love { translate: 0 13px; } .page-home .foot-name { translate: 0 3px; } }
+/* The other pages are scaled up from 1440 here, so 36px shows as Home's 48px. */
+@media (min-width: 1920px) { :is(.page-about, .page-circle, .page-instead) .foot-bg { border-radius: 36px 36px 0 0 !important; } }
 
 .sr-only {
   position: absolute;
@@ -687,9 +687,9 @@ body { overflow-x: clip; }
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.has-motion .foot-name.is-split:not(.is-in) .fl { visibility: hidden; }
-.has-motion .foot-name.is-rising p { clip-path: inset(-20% -5% 14% -5%); }
-.has-motion .foot-name.is-rising .fl { animation: fl-rise .95s calc(var(--i) * 65ms) both; }
+.foot-motion .foot-name.is-split:not(.is-in) .fl { visibility: hidden; }
+.foot-motion .foot-name.is-rising p { clip-path: inset(-20% -5% 14% -5%); }
+.foot-motion .foot-name.is-rising .fl { animation: fl-rise .95s calc(var(--i) * 65ms) both; }
 @keyframes fl-rise {
   0%   { transform: translateY(90%) rotate(4deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
   52%  { transform: translateY(-3.5%) rotate(-.8deg); animation-timing-function: ease-in-out; }
@@ -724,8 +724,8 @@ body { overflow-x: clip; }
 .foot-chai.is-pouring .chai-emoji { opacity: 0; }
 .foot-chai.is-pouring .chai-cup { opacity: 1; scale: 1; rotate: 0deg; }
 .foot-chai.is-pouring .chai-tea { transform: none; transition: transform 1s .2s cubic-bezier(.3, .1, .3, 1); }
-.has-motion .foot-chai.is-pouring .chai-steam path { animation: chai-steam 2.2s calc(.9s + var(--i) * .35s) linear infinite; }
-html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray: none; opacity: .7; }
+.foot-motion .foot-chai.is-pouring .chai-steam path { animation: chai-steam 2.2s calc(.9s + var(--i) * .35s) linear infinite; }
+html:not(.foot-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray: none; opacity: .7; }
 @keyframes chai-steam {
   0%   { stroke-dashoffset: .56; opacity: 0; }
   25%  { opacity: .9; }
@@ -752,9 +752,8 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   pointer-events: none;
 }
 .chai-note.is-on { opacity: 1; visibility: visible; }
-.is-still .chai-note { transition: none; }
-.has-motion .chai-note { transform: translateY(8px) scale(.9); }
-.has-motion .chai-note.is-on { transform: none; transition: opacity .15s, transform .4s cubic-bezier(.3, 1.7, .5, 1); }
+.foot-motion .chai-note { transform: translateY(8px) scale(.9); }
+.foot-motion .chai-note.is-on { transform: none; transition: opacity .15s, transform .4s cubic-bezier(.3, 1.7, .5, 1); }
 
 /* ----- Hand-drawn underlines ----- */
 .foot .foot-links a.is-inked { position: relative; }
@@ -769,9 +768,9 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   pointer-events: none;
 }
 .ink-line path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 1 1.2; }
-.has-motion .foot-links:not(.is-in) .ink-line path { stroke-dashoffset: 1.05; opacity: 0; }
-.has-motion .foot-links.is-in .ink-line path { transition: stroke-dashoffset .7s calc(var(--i) * .16s) ease-out; }
-.has-motion .foot-links a.is-redrawing .ink-line path { animation: ink-draw .55s ease-out; }
+.foot-motion .foot-links:not(.is-in) .ink-line path { stroke-dashoffset: 1.05; opacity: 0; }
+.foot-motion .foot-links.is-in .ink-line path { transition: stroke-dashoffset .7s calc(var(--i) * .16s) ease-out; }
+.foot-motion .foot-links a.is-redrawing .ink-line path { animation: ink-draw .55s ease-out; }
 @keyframes ink-draw { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
 
 /* ----- Made with love ----- */
@@ -785,7 +784,7 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   -webkit-tap-highlight-color: transparent;
 }
 .love-heart::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
-.has-motion .foot.is-near .love-heart { animation: heart-beat 1.5s ease-in-out infinite; }
+.foot-motion .foot.is-near .love-heart { animation: heart-beat 1.5s ease-in-out infinite; }
 @keyframes heart-beat {
   0%, 45%, 100% { scale: 1; }
   12% { scale: 1.22; }
@@ -801,11 +800,11 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
    ========================================================================== */
 .h-stack { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; width: 100%; }
 
-/* ----- Hero: lines, then the marker ----- */
+/* ----- Hero: line by line ----- */
 /* Hold the hero back until custom.js starts it. If the script never arrives,
    the hold runs out after 2.5s and everything shows. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .page-home:not(.hero-go, .hero-done) :is(.h-hello, .h-mark, .h-title, .h-sub, .h-open) { animation: hero-hold 2.5s; }
+  .page-home:not(.hero-go, .hero-done) :is(.h-hello, .h-title, .h-sub, .h-open) { animation: hero-hold 2.5s; }
 }
 @keyframes hero-hold { from, to { opacity: 0; } }
 @keyframes hero-up { from { opacity: 0; translate: 0 16px; } }
@@ -813,20 +812,10 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   from { transform: translateY(70%); clip-path: inset(0 -6% 100% -6%); }
   to   { transform: none; clip-path: inset(-25% -6% -25% -6%); }
 }
-@keyframes marker-box {
-  from { clip-path: polygon(0 0, 0 0, -7% 100%, 0 100%); }
-  to   { clip-path: polygon(0 0, 107% 0, 100% 100%, 0 100%); }
-}
-@keyframes marker-text { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
 .hero-go .h-hello { animation: hero-up .6s both cubic-bezier(.2, .8, .3, 1); }
 .h-word { display: inline-block; white-space: pre; }
 .hero-go .h-word { animation: hero-word .75s calc(.2s + var(--line) * .22s + var(--word) * .03s) both cubic-bezier(.2, .8, .25, 1); }
-.hero-go .h-mark { animation: marker-box .5s 1.15s both cubic-bezier(.5, .1, .3, 1); }
-.hero-go .h-title mark {
-  background: linear-gradient(rgb(255, 217, 130), rgb(255, 217, 130)) left / 100% 100% no-repeat !important;
-  animation: marker-text .5s 1.15s both cubic-bezier(.5, .1, .3, 1);
-}
 .hero-go .h-sub { animation: hero-up .7s .75s both cubic-bezier(.2, .8, .3, 1); }
 .hero-go .h-open { animation: hero-up .7s .9s both cubic-bezier(.2, .8, .3, 1); }
 
@@ -960,16 +949,12 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
   .page-home .h-open .framer-text { --framer-font-size: 14px !important; }
 }
 @media (max-width: 809.98px) {
-  .page-home .h-card [data-framer-name]:is([data-framer-name*="·"], [data-framer-name="View case study"], [data-framer-name^="Visit" i]) > .framer-text,
-  .page-home .foot-love .framer-text {
+  .foot .foot-love .framer-text {
     --framer-font-size: 12px !important;
     --framer-line-height: 1.3em !important;
   }
 }
 .page-home .h-sub .framer-text { --framer-text-color: rgb(89, 89, 89) !important; }
-
-/* Nothing to open yet, so no arrow. */
-.page-home .soon-arrow { display: none; }
 
 /* The empty space above the footer, closer to the tablet and phone spacing. */
 @media (min-width: 1200px) {
@@ -992,6 +977,7 @@ html:not(.has-motion) .foot-chai.is-pouring .chai-steam path { stroke-dasharray:
 /* ----- Keyboard focus: ink on cream, yellow on black ----- */
 a:focus-visible { outline: 2px solid rgb(38, 38, 38); outline-offset: 2px; border-radius: 99px; }
 .foot .foot-links a:focus-visible { outline-color: rgb(255, 217, 130); outline-offset: 6px; border-radius: 6px; }
+a.h-card-light { color: inherit; text-decoration: none; }
 a.h-card:focus-visible { outline: 4px solid rgb(255, 217, 130); outline-offset: -8px; border-radius: 48px; }
 .h-card a:focus-visible { outline-color: rgb(255, 217, 130); box-shadow: 0 0 0 5px rgb(38, 38, 38); }
 
@@ -1003,4 +989,549 @@ a.h-card:focus-visible { outline: 4px solid rgb(255, 217, 130); outline-offset: 
   .page-circle :is(.c-ps-title, .c-ps-text) { left: 730px; }
   .page-circle .c-ps-text { top: 412px; }
   .page-circle .c-feature-fix { top: 127px; }
+}
+
+
+/* ==========================================================================
+   PLAIN TEXT INSTEAD OF PILLS
+   ========================================================================== */
+.h-hello, .h-open, .a-hello { background: none !important; box-shadow: none !important; }
+.page-home .h-open .framer-text { --framer-font-size: 12px !important; }
+
+/* Captions sit under the photos. */
+.page-about .a-label { padding: 0; background: none; }
+.page-about .a-label .framer-text { --framer-line-height: 20px !important; }
+@media (min-width: 1200px) {
+  .page-about .a-label { top: 507px; bottom: auto; }
+  .page-about .a-label-concert { left: 24px; }
+  .page-about .a-label-trek { left: 365px; }
+  .page-about .a-label-life { left: 852px; }
+  .page-about .a-label-chai { left: 1095px; }
+}
+@media (max-width: 1199.98px) {
+  .page-about .a-label.a-label { top: auto; bottom: -28px; right: auto; align-self: end; }
+  .page-about .a-label-concert.a-label { left: 24px; }
+  .page-about .a-label-trek.a-label { left: 25.35vw; }
+  .page-about .a-label-life.a-label { left: 59.2vw; }
+  .page-about .a-label-chai.a-label { left: 76.1vw; }
+}
+@media (max-width: 809.98px) {
+  .page-about .a-strip { --cap: 40px; row-gap: var(--cap); }
+  .page-about .a-label.a-label { align-self: start; bottom: auto; }
+  .page-about :is(.a-label-concert, .a-label-trek).a-label { top: calc((100vw - 12px) * .4704 + 8px); }
+  .page-about :is(.a-label-life, .a-label-chai).a-label { top: auto; bottom: -28px; align-self: end; }
+  .page-about .a-label-concert.a-label { left: 12px; }
+  .page-about .a-label-trek.a-label { left: calc((100vw - 12px) * .4249 + 12px); }
+  .page-about .a-label-life.a-label { left: 12px; }
+  .page-about .a-label-chai.a-label { left: calc((100vw - 12px) * .3926 + 12px); }
+}
+
+/* ==========================================================================
+   HOME ON A PHONE
+   ========================================================================== */
+/* The intro is stored as two lines; let it wrap on its own. */
+@media (max-width: 1199.98px) {
+  .page-home .h-sub { display: block; text-align: center; text-wrap: pretty; }
+  .page-home .h-sub p { display: inline; }
+  .page-home .h-sub p:first-child::after { content: " "; }
+}
+@media (max-width: 809.98px) {
+  /* ----- Hero: one left edge, shared with the cards below ----- */
+  .page-home .h-hero { padding: 40px 24px 56px; }
+  .page-home .h-hero > * { width: 100%; align-items: flex-start; gap: 0; }
+  .page-home :is(.h-hello, .h-open) { padding: 0; }
+  .page-home .h-hello .framer-text { --framer-font-size: 16px !important; --framer-line-height: 24px !important; }
+  .page-home .h-title { margin-top: 12px; }
+  .page-home .h-title .framer-text {
+    --framer-font-size: clamp(42px, 12.9vw, 64px) !important;
+    --framer-line-height: 1em !important;
+    --framer-text-alignment: left !important;
+  }
+  .page-home .h-sub { margin-top: 20px; text-align: left; }
+  .page-home .h-sub .framer-text { --framer-font-size: 17px !important; --framer-line-height: 1.5em !important; }
+  .page-home .h-open { margin-top: 20px; }
+  .page-home .h-open .framer-text { --framer-font-size: 14px !important; --framer-line-height: 24px !important; }
+
+  /* ----- Project cards: picture, name, headline, summary, details, button ----- */
+  .page-home .h-card { padding-bottom: 40px; }
+  .page-home .h-image { order: 1; width: 100%; height: auto !important; aspect-ratio: 1.16 !important; overflow: hidden; }
+  .page-home .h-name { order: 2; padding: 28px 24px 0; }
+  .page-home .h-name .framer-text { --framer-font-size: 17px !important; --framer-line-height: 24px !important; --framer-letter-spacing: 0em !important; }
+  .page-home .h-body { order: 3; gap: 0; padding: 8px 24px 0; }
+  .page-home .h-group { display: contents; }
+  .page-home .h-headline { order: 1; }
+  .page-home .h-headline .framer-text {
+    --framer-font-size: clamp(38px, 11vw, 50px) !important;
+    --framer-line-height: 1.02em !important;
+    text-wrap: balance;
+  }
+  .page-home .h-line { order: 2; margin-top: 16px; }
+  .page-home .h-line .framer-text { --framer-line-height: 1.5em !important; }
+  .page-home .h-meta { order: 3; margin-top: 16px; }
+  .page-home .h-card .h-meta .framer-text { --framer-font-size: 13px !important; --framer-line-height: 20px !important; }
+  .page-home .h-body > .h-group > .h-action { order: 4; margin-top: 28px; }
+  .page-home .h-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-home :is(.h-action:not(.h-actions), .h-actions > a) { min-height: 48px; padding: 0 20px; box-sizing: border-box; }
+  .page-home :is(.h-action, .h-actions) .framer-text.framer-text { --framer-font-size: 13px !important; --framer-line-height: 20px !important; }
+  .page-home .h-card .h-actions > a { flex: 1 1 auto; padding: 0 8px; }
+  .page-home .h-card a::before { content: none; }
+
+  /* Instead: one light panel, no black strip. */
+  .page-home .h-card-light .h-name { background: none; }
+  .page-home .h-card-light .h-name .framer-text { --framer-text-color: rgb(38, 38, 38) !important; }
+
+  /* The strip above the footer */
+  .page-home .foot { padding-top: 48px; }
+}
+
+/* Circle's platform cards on a phone: no empty middles. */
+@media (max-width: 809.98px) {
+  .page-circle .c-card { height: 288px; }
+  .page-circle .c-card-chrome { height: 306px; }
+  .page-circle .c-card > :first-child { height: 100%; }
+  .page-circle .c-card > .c-card-tags { top: auto; bottom: 22px; }
+}
+
+@media (min-width: 1920px) {
+  .page-home .h-hello { left: 50%; transform: translateX(-50%); }
+  .page-home .h-open { left: 50%; transform: translateX(-50%); }
+  .page-home .h-open .framer-text { --framer-font-size: 16px !important; }
+}
+
+
+/* ==========================================================================
+   FLAT COLOUR, REAL SCREENS
+   ========================================================================== */
+/* Circle: a real design file inside the Player, instead of an empty screen. */
+.c-screen { overflow: hidden; }
+.c-screen-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+
+/* Circle: platform cards in one flat colour from the page. */
+.page-circle .c-card-bg { background: rgb(49, 46, 84); box-shadow: none; }
+.page-circle .c-card-strip { background: none; }
+
+/* Circle: notes around the Player as plain text. */
+.page-circle .c-note { background: none; padding: 0; }
+/* The side notes run along the Player's edges, clear of the picture. */
+.page-circle .c-note-left, .page-circle .c-note-right { writing-mode: vertical-rl; top: 230px; }
+.page-circle .c-note-left { left: 34px; rotate: 180deg; }
+.page-circle .c-note-right { left: 660px; }
+
+/* Instead's card: the text sits on lime, so the fade is lime too. */
+@media (min-width: 1200px) {
+  .page-home .h-card-light [data-framer-name="Rectangle 36"] { background: linear-gradient(rgba(232, 241, 208, 0), rgba(232, 241, 208, .35) 24%, rgb(232, 241, 208) 44%); }
+  .page-home .h-card-light .h-action { background-color: rgba(255, 255, 255, .6); }
+  .page-home .h-card-light .h-meta .framer-text { --framer-text-color: rgb(52, 60, 36) !important; }
+  .page-home .h-card-light .h-line .framer-text { --framer-text-color: rgb(64, 70, 50) !important; }
+}
+
+/* Home: card pictures fill the card exactly, without Framer's old zoom. */
+@media (min-width: 1200px) {
+  .page-home .h-shot { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }
+}
+
+/* Without its pill, the About greeting needs to clear the portrait. */
+@media (min-width: 1200px) { .page-about .a-hello { translate: 36px 0; } }
+/* Keep "Two websites," on its own line on phones. */
+@media (max-width: 809.98px) { .page-home .h-break { display: block; } }
+/* Two buttons side by side on the narrowest phones. */
+@media (max-width: 379.98px) { .page-home .h-card .h-actions > a { padding: 0 4px; } .page-home .h-actions.h-actions .framer-text.framer-text { --framer-font-size: 12px !important; --framer-letter-spacing: 0em !important; } }
+
+/* ==========================================================================
+   NAVIGATION: a glass bar, fixed to the top
+   custom.js adds is-away once the page is scrolled, and removes it when the
+   pointer comes to the top edge (on touch screens: when scrolling up).
+   ========================================================================== */
+.nav-pill.nav-pill {
+  position: fixed;
+  z-index: 120;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  translate: none;
+  background: rgba(242, 240, 228, .94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 0 0 1px rgba(255, 255, 255, .3), 0 6px 24px rgba(0, 0, 0, .16);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-pill.nav-pill {
+    background: rgba(242, 240, 228, .74);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+  }
+}
+@media (prefers-reduced-transparency: reduce) { .nav-pill.nav-pill { background: rgb(242, 240, 228); } }
+.nav-pill.site-nav a { color: rgb(38, 38, 38); }
+.nav-pill .framer-text { --framer-text-color: rgb(38, 38, 38) !important; }
+.nav-pill.is-away { translate: 0 calc(-100% - 32px); opacity: 0; pointer-events: none; }
+.has-motion .nav-pill { transition: translate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s; }
+/* The bar no longer takes up space, so its strip on Home keeps its height. */
+@media (max-width: 1199.98px) { .page-home [data-framer-name="Navigation"] { min-height: 84px; } }
+@media (max-width: 809.98px) { .page-home [data-framer-name="Navigation"] { min-height: 76px; } }
+/* The "View" bubble on Home steps aside while the bar is in use. */
+body:has(.nav-pill:hover) .view-label { opacity: 0; scale: .6; }
+
+
+/* ==========================================================================
+   INSTEAD PRO CASE STUDY
+   Circle's design language in lime and dark green. i-* classes, plain HTML.
+   Written at the 1440 design's sizes, then adjusted for tablet and phone.
+   The page has no motion, except the footer, which is shared by every page.
+   ========================================================================== */
+body:has(> .page-instead) { background: rgb(26, 26, 26); }
+
+.page-instead {
+  --lime: rgb(194, 239, 114);
+  --lime-soft: rgb(206, 226, 166);
+  --green: rgb(30, 39, 25);
+  --cream: rgb(242, 240, 228);
+  --side: 122px;
+  --body: 18px;
+  --round: 24px;
+  --space: 96px;   /* between sections */
+  --frame: 14px;   /* picture corners */
+  position: relative;
+  overflow-x: clip;
+}
+/* The footer follows the content instead of sitting at Circle's fixed height. */
+.page-instead .foot { position: relative; top: auto; }
+@media (min-width: 1200px) { .page-instead .foot-love { bottom: 51px; } }
+
+.i-main {
+  color: #fff;
+  font: 400 var(--body)/1.35 "IBM Plex Sans", sans-serif;
+  letter-spacing: .01em;
+}
+.i-main :is(h1, h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; font-weight: inherit; }
+.i-main :is(p, li, figcaption) { text-wrap: pretty; }   /* no single word on the last line */
+.i-main :is(ul, ol) { list-style: none; }
+.i-main strong { font-weight: 700; }
+.i-main img { display: block; width: 100%; height: auto; }
+
+/* ----- Pictures: one rounded frame for all of them ----- */
+.i-main img {
+  border-radius: var(--frame);
+  box-shadow: 0 0 0 1px rgba(242, 240, 228, .1), 0 20px 50px rgba(0, 0, 0, .3);
+  box-sizing: border-box;
+}
+/* Close-ups get room around them, in the screenshots' own background colour. */
+.i-main .i-crop { padding: 14px; background: rgb(247, 246, 240); }
+.i-main .i-crop-list { padding: 14px 14px 12px 4px; background: rgb(247, 246, 240); }
+
+/* ----- Type ----- */
+.i-main .i-label {
+  color: var(--lime);
+  font: 700 24px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.i-main .i-feature {
+  color: var(--lime-soft);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.i-main .i-statement {
+  font: 400 60px/1.05 "Instrument Serif", serif;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.i-main figcaption { font-size: 14.4px; line-height: 1.3; }
+
+/* ----- Header: title and date share a baseline ----- */
+.i-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 48px;
+  padding: 60px var(--side) 0;
+}
+.i-main .i-title {
+  color: var(--lime);
+  font: 400 200px/1 "Instrument Serif", serif;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.i-main .i-date { color: rgb(191, 191, 191); font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-align: right; text-transform: uppercase; }
+
+/* ----- Hero ----- */
+.i-hero {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1440 / 800;
+  margin-top: 44px;
+  border: 1px solid rgba(206, 226, 166, .16);
+  border-radius: var(--round);
+  background: var(--green);
+  box-sizing: border-box;
+}
+.i-main .i-hero img { width: 76.4%; border-radius: 18px; }
+
+/* ----- The brief ----- */
+.i-brief {
+  display: grid;
+  grid-template-columns: 710px 1fr;
+  column-gap: 141px;
+  padding: 56px var(--side) 0;
+}
+.i-brief-main { line-height: 1.5; }
+.i-brief .i-label { margin-bottom: 12px; }
+.i-brief-main p + p { margin-top: 30px; }
+.i-details section + section { margin-top: 40px; }
+
+/* ----- The first few seconds ----- */
+.i-first { padding: var(--space) var(--side) 0; }
+.i-main .i-steps {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 28px;
+}
+.i-steps li {
+  position: relative;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: var(--cream);
+  color: #000;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.i-step-no { display: block; font-size: 20px; text-transform: uppercase; }
+/* Arrows: one line behind all the boxes, and a head before each box */
+.i-steps::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: var(--cream);
+}
+.i-steps li + li::after {
+  content: "";
+  position: absolute;
+  right: calc(100% + 2px);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--cream);
+  border-width: 1.5px 1.5px 0 0;
+  translate: 0 -4.5px;
+  rotate: 45deg;
+}
+
+/* ----- Label on the left, text on the right ----- */
+.i-split {
+  display: grid;
+  grid-template-columns: 466px 668px;
+  column-gap: 20px;
+  padding: 0 var(--side);
+}
+.i-text { grid-column: 2; }
+.i-text p + p { margin-top: 27px; }
+
+.i-started { padding-top: var(--space); }
+
+/* ----- Final screens: a row that scrolls sideways with the browser's own
+   scrolling. Only this row moves, never the page. ----- */
+.i-screens { padding-top: var(--space); }
+.i-screens .i-label { padding: 0 var(--side); }
+.i-scroller {
+  display: flex;
+  gap: 32px;
+  margin-top: 28px;
+  padding: 4px var(--side) 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--side);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(206, 226, 166, .4) transparent;
+}
+.i-scroller figure { flex: none; width: 900px; scroll-snap-align: start; }
+.i-scroller figcaption { margin-top: 16px; }
+.i-scroller:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+
+/* ----- Research, How I work ----- */
+.i-research { padding-top: calc(var(--space) - 24px); }
+.i-opinion { color: var(--lime); }
+.i-line { height: 1px; margin: 80px var(--side) 54px; border: 0; background: rgba(255, 255, 255, .12); }
+
+/* ----- THE WORK ----- */
+.i-work { padding-top: 64px; }
+.i-main .i-big {
+  margin-bottom: 12px;
+  color: rgba(194, 239, 114, .12);
+  font: 700 329px/1 "IBM Plex Sans Condensed", sans-serif;
+  letter-spacing: -.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A picture panel touching the left edge, text on the right. The picture sits
+   between the two text blocks in the HTML, so phones read in the right order. */
+.i-row {
+  display: grid;
+  grid-template-columns: 710px 588px;
+  grid-template-rows: auto 1fr;
+  column-gap: 20px;
+}
+.i-row, .i-wide { margin-bottom: 48px; }
+.i-copy { grid-column: 2; }
+.i-copy > * + *, .i-copy + .i-panel + .i-copy { margin-top: 24px !important; }
+.i-copy .i-feature + p { margin-top: 8px !important; }
+.i-main .i-copy ul { padding-left: 22px; list-style: disc; }
+.i-copy li::marker { color: var(--lime-soft); }
+.i-copy li + li { margin-top: 10px; }
+.i-row-plain .i-copy { padding-top: 8px; }
+
+.i-panel {
+  grid-area: 1 / 1 / 3 / 2;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: 32px 28px;
+  min-height: 585px;
+  padding: 40px 38px;
+  border-radius: 0 var(--round) var(--round) 0;
+  background: var(--green);
+  box-sizing: border-box;
+}
+.i-panel figcaption { margin-top: 12px; }
+.i-layouts { grid-template-columns: 1fr 1fr; }
+.i-layouts .is-chosen img { outline: 4px solid var(--lime); }
+.i-layouts .is-chosen figcaption { color: var(--lime); font-weight: 600; }
+.i-rows { grid-template-columns: 302px 302px; }
+.i-rows-final { grid-column: 1 / 3; justify-self: center; width: 302px; }
+.i-stack { grid-template-columns: 1fr; }
+.i-pair { grid-template-columns: 299px 299px; }
+
+/* Full-width panels */
+.i-wide { padding: 80px var(--side); border-radius: var(--round); background: var(--green); }
+
+.i-rule .i-statement { text-align: center; }
+.i-map { position: relative; margin-top: 104px; }
+.i-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 4px solid var(--lime);
+  border-radius: var(--frame);
+  box-shadow: 0 0 0 1.5px var(--green), inset 0 0 0 1.5px var(--green);
+  box-sizing: border-box;
+}
+.i-zone-who { left: 0; width: 22.2%; }
+.i-zone-chat { left: 22.5%; width: 52.4%; text-align: center; }
+.i-zone-what { right: 0; width: 24.7%; }
+.i-zone b {
+  position: absolute;
+  bottom: calc(100% + 20px);
+  left: 0;
+  right: 0;
+  color: var(--lime);
+  font: 700 24px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.i-main .i-views ul { display: grid; grid-template-columns: repeat(3, 357px); justify-content: space-between; margin-top: 48px; }
+.i-views li p { margin-top: 20px; }
+
+/* ----- Looking back ----- */
+.i-looking { margin: var(--space) 49px 0; padding: 74px 316px 96px 73px; border-radius: var(--round); background: var(--green); line-height: 1.5; }
+.i-main .i-looking h2 { display: flex; align-items: center; gap: 20px; font: 400 90px/1 "Instrument Serif", serif; letter-spacing: 0; }
+.i-main .i-looking h3 { margin-top: 52px; color: var(--lime-soft); font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-transform: uppercase; }
+.i-looking h3 + p { margin-top: 12px; }
+.i-looking p + p { margin-top: 30px; }
+.i-main .i-thoughts { padding: 36px 24px; font: 400 40px/1 "Instrument Serif", serif; letter-spacing: 0; text-align: center; }
+
+/* ----- Tablet, and the base for phone ----- */
+@media (max-width: 1199.98px) {
+  .page-instead { --side: var(--gutter); --body: 16.2px; --space: 80px; display: flex; flex-direction: column; width: 100%; }
+  .i-main .i-title { font-size: 14vw; }
+  .i-header { padding-top: 96px; column-gap: 40px; }
+  .i-hero { margin-top: 32px; }
+
+  .i-brief { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 48px; }
+  .i-steps li { padding: 10px 14px; font-size: clamp(18px, 2.35vw, 28px); }
+  .i-step-no { font-size: 14px; }
+
+  .i-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); column-gap: 40px; }
+  .i-line { margin-block: 64px; }
+  .i-scroller { gap: 24px; }
+  .i-scroller figure { width: 78vw; }
+
+  .i-main .i-big { font-size: 22.8vw; }
+  .i-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--side); }
+  .i-row, .i-wide { margin-bottom: 80px; }
+  .i-copy, .i-panel { grid-area: auto; }
+  .i-panel { min-height: 0; margin-top: 28px; padding: 48px 40px; border-radius: var(--round); }
+  .i-copy + .i-panel + .i-copy { margin-top: 28px !important; }
+  .i-row-plain .i-copy { padding-top: 0; }
+
+  .i-wide { padding-block: 64px; }
+  .i-main .i-statement { font-size: 48px; }
+  .i-map { margin-top: 72px; }
+  .i-zone { border-width: 3px; }
+  .i-zone b { font-size: min(18px, 1.85vw); }
+  .i-main .i-views ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+
+  .i-looking { margin: 0 24px; padding: 56px 40px 64px; }
+  .i-main .i-looking h2 { font-size: 72px; }
+  .i-main .i-thoughts { padding-block: 72px; }
+}
+
+/* ----- Phone: one column ----- */
+@media (max-width: 809.98px) {
+  .page-instead { --body: 15.3px; --round: 20px; --space: 64px; --frame: 10px; }
+  .i-header { display: block; padding-top: 88px; }
+  .i-main .i-title { font-size: clamp(64px, 21vw, 112px); }
+  .i-main .i-date { margin-top: 12px; font-size: 16px; text-align: left; }
+  .i-hero { margin-top: 28px; aspect-ratio: auto; padding: 24px 12px; }
+  .i-main .i-hero img { width: 100%; border-radius: var(--frame); }
+
+  .i-brief { display: block; }
+  .i-details { margin-top: 48px; }
+  .i-main .i-steps { flex-direction: column; align-items: flex-start; gap: 36px; margin-top: 20px; }
+  .i-steps li { font-size: 24px; }
+  /* Arrows point down */
+  .i-steps::before { inset: 0 auto 0 32px; width: 1.5px; height: auto; }
+  .i-steps li + li::after { left: 27.5px; right: auto; top: -13px; border-width: 0 1.5px 1.5px 0; translate: none; }
+
+  .i-scroller { gap: 16px; margin-top: 20px; }
+  .i-scroller figure { width: 85vw; }
+  .i-scroller figcaption { margin-top: 12px; font-size: 13.5px; }
+  .i-split { display: block; }
+  .i-split .i-label { margin-bottom: 16px; }
+  .i-line { margin-block: 48px; }
+
+  .i-work { padding-top: 48px; }
+  .i-main .i-big { margin-bottom: 24px; }
+  .i-row, .i-wide { margin-bottom: 64px; }
+  .i-main .i-feature { font-size: 32px; }
+  /* Panels run a little wider than the text, like Circle's. */
+  .i-panel { margin-inline: -16px; padding: 28px 16px; gap: 24px 16px; }
+  .i-panel figcaption { font-size: 12.6px; }
+  .i-layouts .is-chosen img { outline-width: 3px; }
+  .i-rows, .i-pair { grid-template-columns: minmax(0, 302px); gap: 32px; }
+  .i-rows-final { grid-column: 1; width: 100%; }
+
+  .i-wide { padding: 48px 16px; }
+  .i-main .i-statement { font-size: 36px; }
+  .i-map { margin-top: 48px; }
+  .i-zone { border-width: 2px; box-shadow: 0 0 0 1px var(--green), inset 0 0 0 1px var(--green); }
+  .i-zone b { bottom: calc(100% + 12px); font-size: 12px; letter-spacing: 0; }
+  .i-zone-what b { left: auto; }
+  .i-main .i-views ul { grid-template-columns: minmax(0, 357px); justify-content: center; gap: 48px; margin-top: 32px; }
+
+  .i-looking { margin: 0 12px; padding: 36px 20px 40px; }
+  .i-main .i-looking h2 { gap: 12px; font-size: clamp(40px, 13vw, 60px); }
+  .i-main .i-looking h3 { margin-top: 40px; font-size: 24px; }
+  .i-main .i-thoughts { padding-block: 48px; font-size: min(30px, 7vw); }
 }

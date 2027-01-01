@@ -8,9 +8,13 @@
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   // Case studies (pages with .site-nav) have no animations: reading comes first.
+  // The footer is the exception. It is the same on every page, so it has its own switch.
   const still = !!document.querySelector(".site-nav");
   root.classList.toggle("is-still", still);
-  const setMotion = () => root.classList.toggle("has-motion", !still && !calm.matches);
+  const setMotion = () => {
+    root.classList.toggle("has-motion", !still && !calm.matches);
+    root.classList.toggle("foot-motion", !calm.matches);
+  };
   setMotion();
   calm.addEventListener("change", setMotion);
 
@@ -77,6 +81,43 @@
   }
 
   /* ======================================================================
+     NAVIGATION
+     Always there at the top of a page. Further down it steps away, and comes
+     back when the pointer reaches the top edge, when a link in it gets
+     keyboard focus, or, on touch screens, when scrolling up.
+     ====================================================================== */
+  const bars = [...document.querySelectorAll(".nav-pill")];
+  if (bars.length) {
+    const TOP = 80, ZONE = 96;
+    const hovers = matchMedia("(hover: hover) and (pointer: fine)");
+    let lastY = scrollY, atEdge = false, risen = false, timer = 0;
+
+    const paint = () => {
+      const focused = bars.some((b) => b.querySelector(":focus-visible"));
+      const show = scrollY < TOP || atEdge || risen || focused;
+      bars.forEach((b) => b.classList.toggle("is-away", !show));
+    };
+    const leave = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { atEdge = false; paint(); }, 350);
+    };
+
+    addEventListener("scroll", () => {
+      const step = scrollY - lastY;
+      if (Math.abs(step) > 6) { risen = !hovers.matches && step < 0; lastY = scrollY; }
+      paint();
+    }, { passive: true });
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      if (e.clientY < ZONE) { clearTimeout(timer); if (!atEdge) { atEdge = true; paint(); } }
+      else if (atEdge) { leave(); }
+    }, { passive: true });
+    root.addEventListener("pointerleave", () => { if (atEdge) leave(); });
+    bars.forEach((b) => { b.addEventListener("focusin", paint); b.addEventListener("focusout", () => setTimeout(paint)); });
+    paint();
+  }
+
+  /* ======================================================================
      FOOTER
      Works on any page whose footer has these classes:
      foot > foot-inner > foot-bg, foot-name, foot-chai, foot-links, foot-love
@@ -85,11 +126,6 @@
   function footer(foot) {
     const inner = foot.querySelector(".foot-inner");
     if (!inner) return;
-    if (still) {                      // the look and the email button, no motion
-      foot.querySelectorAll(".foot-chai").forEach((el) => chai(el, foot));
-      foot.querySelectorAll(".foot-links").forEach(links);
-      return;
-    }
     new IntersectionObserver(([e]) => foot.classList.toggle("is-near", e.isIntersecting)).observe(foot);
     risingPanel(foot, inner);
     foot.querySelectorAll(".foot-chai").forEach((el) => chai(el, foot));
@@ -337,7 +373,7 @@
   /* ----- Let's grab chai ----- */
   let cups = 0;
   function chai(el, foot) {
-    const copies = still ? [] : [...el.querySelectorAll("p")];
+    const copies = [...el.querySelectorAll("p")];
     for (const p of copies) {
       const spot = wrapMatch(p, /\u2615\uFE0F?/, "chai-spot");
       if (!spot) continue;
@@ -361,7 +397,7 @@
     }
 
     let timer = 0;
-    const pour = (on) => el.classList.toggle("is-pouring", on && !still);
+    const pour = (on) => el.classList.toggle("is-pouring", on);
     el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pour(true); });
     el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !timer) pour(false); });
     el.addEventListener("focus", () => { if (el.matches(":focus-visible")) pour(true); });
@@ -479,7 +515,7 @@
     viewLabel([...page.querySelectorAll("a.h-card")]);
   }
 
-  /* ----- Hero lines, then the marker behind "think" ----- */
+  /* ----- Hero lines ----- */
   function hero(page) {
     // Too late to start (slow connection): the hero is already showing.
     if (calm.matches || performance.now() > 2300) return;

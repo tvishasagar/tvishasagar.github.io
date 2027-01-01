@@ -21,6 +21,7 @@ GitHub Pages. Pushing to `main` runs `.github/workflows/pages.yml`, which publis
 | `site/index.html` | Home: hero, three project cards, footer |
 | `site/about.html` | About: portrait, story, photo strip, footer |
 | `site/circle-case-study.html` | Circle case study, about 11,500px tall, very large file |
+| `site/instead-case-study.html` | Instead Pro case study. Clean, hand-written HTML, not a Framer export |
 | `site/styles/*.css` | Framer's original styles, one file per page |
 | `site/custom.css`, `site/custom.js` | **Put new styles and animations here.** Loaded on every page |
 | `site/assets/` | Images and fonts |
@@ -50,11 +51,13 @@ The 1440px design is the reference. All three pages share these ranges:
 
 Home (the smiley), About, Resume. Resume downloads `site/assets/files/Tvisha-Sagar-Resume.pdf`; to update it, replace that file and keep the name. There is no "Work" item, by the owner's choice. Home and About use Framer's nav markup. Case studies use `<nav class="site-nav">` (styled in `custom.css`, fixed to the top), placed before `#main`, with its three icon symbols copied into that page's `#svg-templates`. Add the same to any new case study.
 
+**Glass bar, by the owner's choice:** the `nav-pill` class (on all three pages) makes it fixed, frosted and self-hiding. It shows at the top of a page, steps away on scroll, and returns when the pointer reaches the top edge (touch: on scrolling up; keyboard: on focus). On case studies it appears without a slide. Give new pages' nav the same class.
+
 ## Animations
 
 **After changing `custom.css` or `custom.js`,** bump the `?v=` on both links in every HTML page, so browsers fetch the new file instead of a saved copy.
 
-**No animations in case studies, by the owner's choice.** `custom.js` treats any page with `.site-nav` as a case study: it adds `html.is-still`, never adds `has-motion`, and gives the footer its look and the copy-email button only. Don't add scroll effects, fades, progress bars or hover motion there.
+**No animations in case studies, by the owner's choice, except the footer.** `custom.js` treats any page with `.site-nav` as a case study: it adds `html.is-still` and never adds `has-motion`. Don't add scroll effects, fades, progress bars or hover motion there.
 
 Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without asking, except Lenis, which the owner has chosen for this site.
 
@@ -62,11 +65,15 @@ Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without
 
 **Hidden states:** `custom.js` adds `html.has-motion` unless the visitor prefers reduced motion, and "before" states depend on it, so content is never hidden without JavaScript.
 
-**Footer (same on every page, including new ones):** give the footer layers these classes and it works by itself: `foot > foot-inner > foot-bg, foot-name, foot-chai, foot-links, foot-love`. The chai button copies the address from the footer's `mailto:` link. The paint canvas is multiplied onto a black `foot-name`, which is why paint only shows inside the letters. Tablet and phone footer sizes come from `custom.css` on all pages, including Home.
+**Footer (same on every page, including new ones and case studies, interactions too, by the owner's choice):** its motion depends on its own class, `html.foot-motion`, which `custom.js` adds on every page unless the visitor prefers reduced motion. Give the footer layers these classes and it works by itself: `foot > foot-inner > foot-bg, foot-name, foot-chai, foot-links, foot-love`. The chai button copies the address from the footer's `mailto:` link. The paint canvas is multiplied onto a black `foot-name`, which is why paint only shows inside the letters. Tablet and phone footer sizes come from `custom.css` on all pages, including Home.
 
 **Home:** `h-*` classes. The hero is held back by CSS until `custom.js` adds `hero-go`, and is restored to its plain markup afterwards (`hero-done`). `.h-stack` is an added wrapper around the three `h-card` layers, which are `position: sticky` inside it. To add a project, put another `h-card` in the wrapper; make it an `<a>` to get the "View" label.
 
 **About:** `a-*` classes. The portrait waits for `about-go`, then drops in and swings from its top edge (no pin, by the owner's choice). The sparkles are painted into one picture; `STARS` in `custom.js` lists where the gold ones are so a glowing copy can twinkle on top. On tablet and phone `.a-sky` replaces the repeating `::before` background. Life photos are `a-photo`; the site's files are black and white, so to get colour on hover (tap on phones) add the colour version to `assets/images/` and put `data-colour="assets/images/NAME.jpg"` on the `a-photo` element, cropped the same as the black and white one.
+
+## Instead Pro case study
+
+`i-*` classes inside `.page-instead`; styles are in the "INSTEAD PRO CASE STUDY" section of `custom.css`, with colours as variables at the top (`--lime`, `--lime-soft`, `--green`). It links `styles/circle-case-study.css` only for the fonts and the footer's base styles, which is why the wrapper also has the classes `framer-ZjcdL framer-OBTps`. Content is in normal flow, so sections can grow; the footer follows it. In each `i-row` the picture panel sits between two text blocks in the HTML, which gives phones the right reading order. Images are in `assets/images/instead/`. All pictures share one frame (`--frame` corners, soft shadow); close-ups get padding in the screenshot's own colour with `i-crop` or `i-crop-list`. The `-2x.png` files and the three full screens were enlarged and sharpened from 1x exports, so real 2x exports should replace them. The words were supplied by the owner: don't rewrite them.
 
 ## Design tokens
 
@@ -82,6 +89,16 @@ Plain CSS and JS in `site/custom.css` and `site/custom.js`. No libraries without
 | Labels | IBM Plex Mono 500 to 700, uppercase |
 | Project titles | IBM Plex Sans Condensed 700 and 300, 42px |
 | Card corners | 40px desktop, 32px tablet, 24px phone. Pills 99px |
+
+**Fonts are the original ones** (Instrument Serif, IBM Plex Sans, Sans Condensed and Mono), by the owner's choice. A version with General Sans and a Tanker footer is saved in the local git tag `general-sans-version`.
+
+**No decorative pills and no highlight behind "think",** by the owner's choice. Pill shapes are for real buttons and the navigation; labels are plain text.
+
+**Pictures are real work, not generated mockups,** by the owner's choice. Home card pictures are flat colour with real screenshots: `home-NAME.jpg` (2400x1334, wide) and `home-NAME-phone.jpg` (1440x1241, up to 809px) inside a `<picture>`; `h-shot` marks the layer that holds them on desktop. Instead's are `home-instead.jpg` and `home-instead-phone.jpg`, on the case study's soft lime. On Circle, `c-screen` holds the design file shown inside the Player.
+
+## Home on a phone
+
+Cards have their own phone layout in `custom.css` ("HOME ON A PHONE"): picture, name, headline, summary, details, button. It uses `h-image`, `h-name`, `h-body`, `h-group`, `h-headline`, `h-line`, `h-meta` and `h-action`/`h-actions`. Give new cards the same classes. The hero is left-aligned with the card text there.
 
 ## Accessibility
 
